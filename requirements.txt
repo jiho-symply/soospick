@@ -1,0 +1,29 @@
+# 사용하는 라이브러리 목록 (버전은 꼭 필요할 때만 적기)
+# 새 라이브러리를 쓰면 자기 구역 아래에 이름을 추가하세요. 자세한 규칙: CONTRIBUTING.md
+
+# --- 공통 ---
+python-dotenv
+pydantic
+numpy
+pandas
+
+# --- 데이터 (data/, 장) ---
+
+# --- 에이전트 (agent/, 고) ---
+langchain-core
+langgraph
+# LLM 제공사 패키지는 사용할 LLM을 정한 뒤 추가 (예: langchain-openai, langchain-anthropic 등)
+
+# --- 솔버 (solvers/, 고) ---
+gurobipy
+cplex
+docplex
+ortools
+
+# --- RAG (rag/, 손) ---
+# 아직 미정. 사용할 라이브러리를 정하면 여기에 추가
+
+# --- 벤치마크 (bench/, 배) ---
+
+# --- 시연 (demo/, 고) ---
+gradio

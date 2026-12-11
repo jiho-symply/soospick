@@ -248,3 +248,11 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/linux,macos,windows,python
+
+### soospick ###
+# 실행 결과·로그: 폴더만 유지하고 내용은 업로드 금지
+outputs/*
+!outputs/.gitkeep
+
+# 솔버 라이선스 파일
+*.lic
