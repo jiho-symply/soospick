@@ -7,12 +7,12 @@ IDO6005 Industrial Agentic AI 텀프로젝트 (시스템 모델링 및 최적화
 
 ## 역할 분담
 
-| 담당 | 맡은 일 | 작업 폴더 |
+| 역할 | 맡은 일 | 작업 폴더 |
 |---|---|---|
-| 장 | 데이터 구축 | `data/` |
-| 고 | 에이전트 구축 (LCEL + Tool + LLM API), 솔버 연동, 시연 | `agent/`, `solvers/`, `demo/` |
-| 손 | RAG 구축 | `rag/` |
-| 배 | 벤치마크 + 실험 결과 비교 | `bench/` |
+| 데이터 담당 | 데이터 구축 | `data/` |
+| 에이전트 담당 | 에이전트 구축 (LCEL + Tool + LLM API), 솔버 연동, 시연 | `agent/`, `solvers/`, `demo/` |
+| RAG 담당 | RAG 구축 | `rag/` |
+| 벤치마크 담당 | 벤치마크 + 실험 결과 비교 | `bench/` |
 
 **각자 자기 폴더에서만 작업합니다.** 자세한 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 보세요.
 
@@ -20,12 +20,12 @@ IDO6005 Industrial Agentic AI 텀프로젝트 (시스템 모델링 및 최적화
 
 ```
 soospick/
-├─ data/       데이터: 간호사·근무 인스턴스, 자연어 요구사항 예시        (장)
-├─ rag/        RAG: 모델링 지식·근무 규칙 문서와 검색                   (손)
-├─ agent/      에이전트: LCEL/LangGraph 흐름, LLM 호출, Tool 연결       (고)
-├─ solvers/    솔버 실행: Gurobi / CPLEX / CP-SAT                     (고)
-├─ bench/      벤치마크: 시나리오, 비교 기준(Baseline), 실험 결과        (배)
-├─ demo/       Gradio 로컬 시연                                      (고)
+├─ data/       데이터: 간호사·근무 인스턴스, 자연어 요구사항 예시
+├─ rag/        RAG: 모델링 지식·근무 규칙 문서와 검색
+├─ agent/      에이전트: LCEL/LangGraph 흐름, LLM 호출, Tool 연결
+├─ solvers/    솔버 실행: Gurobi / CPLEX / CP-SAT
+├─ bench/      벤치마크: 시나리오, 비교 기준(Baseline), 실험 결과
+├─ demo/       Gradio 로컬 시연
 ├─ outputs/    실행 결과·로그 저장 위치 (git에 올라가지 않음)
 ├─ requirements.txt
 ├─ .env.sample
