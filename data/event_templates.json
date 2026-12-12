@@ -1,0 +1,46 @@
+{
+  "schema_version": "2.0",
+  "origin": "project_extension",
+  "templates": [
+    {
+      "template_id": "sick_day",
+      "label": "하루 병가",
+      "duration": 1
+    },
+    {
+      "template_id": "sick_multi",
+      "label": "연속 병가",
+      "duration": 3
+    },
+    {
+      "template_id": "bereavement",
+      "label": "경조사 휴가",
+      "duration": 3
+    },
+    {
+      "template_id": "emergency_leave",
+      "label": "긴급 승인 휴가",
+      "duration": 1
+    },
+    {
+      "template_id": "night_unavailable",
+      "label": "나이트 근무 불가",
+      "duration": 1
+    },
+    {
+      "template_id": "demand_increase",
+      "label": "필요 인원 증가",
+      "duration": 1
+    },
+    {
+      "template_id": "request_change",
+      "label": "기존 요청 변경",
+      "duration": 1
+    },
+    {
+      "template_id": "request_cancel",
+      "label": "기존 요청 취소",
+      "duration": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "compound_disruption",
+  "description": "같은 날 긴급 휴가 1명과 Night/Nurse 필요 인원 1명 증가",
+  "kind": "events",
+  "event_specs": [
+    {
+      "template_id": "emergency_leave"
+    },
+    {
+      "template_id": "demand_increase",
+      "shift": "Night",
+      "skill": "Nurse",
+      "delta": 1
+    }
+  ]
+}

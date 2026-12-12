@@ -1,0 +1,11 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "single_sick",
+  "description": "2주차 간호사 1명의 하루 병가",
+  "kind": "events",
+  "event_specs": [
+    {
+      "template_id": "sick_day"
+    }
+  ]
+}

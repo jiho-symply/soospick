@@ -1,0 +1,13 @@
+{
+  "schema_version": "2.0",
+  "scenario_id": "advance_notice",
+  "description": "2주차에 통보한 하루 뒤부터 3일간 경조사 휴가",
+  "kind": "events",
+  "event_specs": [
+    {
+      "template_id": "bereavement",
+      "effective_offset": 1,
+      "duration": 3
+    }
+  ]
+}

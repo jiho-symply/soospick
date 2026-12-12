@@ -1,0 +1,450 @@
+{
+  "schema_version": "2.0",
+  "instance_id": "inrc2_30n_28d",
+  "initial_requests": [
+    {
+      "request_id": "R000",
+      "kind": "planning_instruction",
+      "policy_refs": [
+        "coverage",
+        "forbidden_successions",
+        "contracts",
+        "shift_types"
+      ]
+    },
+    {
+      "request_id": "R001",
+      "kind": "preference",
+      "nurse_id": "NU_10",
+      "dates": [
+        "2027-02-03"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R002",
+      "kind": "preference",
+      "nurse_id": "NU_11",
+      "dates": [
+        "2027-02-03"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R003",
+      "kind": "preference",
+      "nurse_id": "TR_28",
+      "dates": [
+        "2027-02-05"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R004",
+      "kind": "preference",
+      "nurse_id": "CT_18",
+      "dates": [
+        "2027-02-06"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R005",
+      "kind": "preference",
+      "nurse_id": "NU_5",
+      "dates": [
+        "2027-02-08"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R006",
+      "kind": "preference",
+      "nurse_id": "TR_28",
+      "dates": [
+        "2027-02-09"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R007",
+      "kind": "preference",
+      "nurse_id": "HN_0",
+      "dates": [
+        "2027-02-11"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R008",
+      "kind": "preference",
+      "nurse_id": "CT_20",
+      "dates": [
+        "2027-02-13"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R009",
+      "kind": "preference",
+      "nurse_id": "NU_10",
+      "dates": [
+        "2027-02-15"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R010",
+      "kind": "preference",
+      "nurse_id": "CT_24",
+      "dates": [
+        "2027-02-16"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R011",
+      "kind": "preference",
+      "nurse_id": "NU_10",
+      "dates": [
+        "2027-02-16"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R012",
+      "kind": "preference",
+      "nurse_id": "HN_3",
+      "dates": [
+        "2027-02-17"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R013",
+      "kind": "preference",
+      "nurse_id": "NU_10",
+      "dates": [
+        "2027-02-18"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R014",
+      "kind": "preference",
+      "nurse_id": "HN_3",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R015",
+      "kind": "preference",
+      "nurse_id": "NU_16",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R016",
+      "kind": "preference",
+      "nurse_id": "NU_9",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R017",
+      "kind": "preference",
+      "nurse_id": "HN_1",
+      "dates": [
+        "2027-02-20"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R018",
+      "kind": "preference",
+      "nurse_id": "CT_17",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R019",
+      "kind": "preference",
+      "nurse_id": "NU_5",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R020",
+      "kind": "preference",
+      "nurse_id": "TR_25",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R021",
+      "kind": "preference",
+      "nurse_id": "CT_19",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R022",
+      "kind": "preference",
+      "nurse_id": "CT_21",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R023",
+      "kind": "preference",
+      "nurse_id": "HN_2",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Early"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R024",
+      "kind": "preference",
+      "nurse_id": "NU_13",
+      "dates": [
+        "2027-02-24"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R025",
+      "kind": "preference",
+      "nurse_id": "CT_22",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R026",
+      "kind": "preference",
+      "nurse_id": "CT_24",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R027",
+      "kind": "preference",
+      "nurse_id": "NU_11",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R028",
+      "kind": "preference",
+      "nurse_id": "NU_14",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R029",
+      "kind": "preference",
+      "nurse_id": "NU_16",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Day"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R030",
+      "kind": "preference",
+      "nurse_id": "NU_7",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Day"
+      ],
+      "strength": "soft"
+    },
+    {
+      "request_id": "R031",
+      "kind": "preference",
+      "nurse_id": "NU_9",
+      "dates": [
+        "2027-02-26"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "strength": "soft"
+    }
+  ],
+  "feasibility": "not_certified",
+  "schedule_solution": "not_provided"
+}
