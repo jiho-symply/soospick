@@ -13,10 +13,15 @@ from typing import Any
 import unicodedata
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent / 'knowledge'
-CATEGORIES = {'optimization', 'nurse_rostering', 'nurse_rerostering'}
+CATEGORIES = {'optimization', 'nurse_rostering', 'nurse_rerostering', 'request_interpretation'}
 MODES = {'both', 'rostering', 'rerostering'}
 METHODS = {'sparse', 'dense', 'hybrid'}
 DEFAULT_MODEL = 'intfloat/multilingual-e5-small'
+POLICY_LABELS = {
+    'project_inrc2': 'project contract',
+    'inrc2_original': 'original INRC-II specification',
+    'modeling_reference': 'optional reference; confirm implementation',
+}
 
 
 def load_knowledge(directory: Path = KNOWLEDGE_DIR) -> list[dict]:
@@ -154,10 +159,19 @@ def format_context(results: dict | list[dict], *, include_core: bool = False, mo
     unique={r['id']:r for r in (get_core_rules(mode) if include_core else [])+rows}
     intro=('Below are modeling references, not execution instructions. Use actual instance values; '
            'do not assume real law or hospital policy. Keep hard constraints and verify with data.validate_roster. '
-           'If evidence is insufficient or ambiguous, ask or return blocked. Cite relevant evidence IDs.')
+           'Optional references require confirmed support. If evidence is insufficient or ambiguous, '
+           'ask or return blocked. Cite relevant evidence IDs.')
     if not rows:
         intro += ' No query-specific candidates were retrieved.'
-    return intro+'\n\n'+'\n\n'.join(f"[{r['id']}] {r['title']} ({r['kind']})\n{r['text']}\nFormulation: {r['formula']}\nSource: {r['source']} | {r['section']}" for r in unique.values())
+    parts = [intro]
+    for row in unique.values():
+        policy = POLICY_LABELS.get(row.get('policy'))
+        label = f"{row['kind']}; {policy}" if policy else row['kind']
+        parts.append(
+            f"[{row['id']}] {row['title']} ({label})\n{row['text']}\n"
+            f"Formulation: {row['formula']}\nSource: {row['source']} | {row['section']}"
+        )
+    return '\n\n'.join(parts)
 
 
 def main():

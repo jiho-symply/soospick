@@ -2,11 +2,23 @@
 
 담당: RAG 담당. 이 패키지는 `agent/`가 Tool 또는 LCEL context로 사용하는 검색 부품이다. 최종 LLM 생성, Solver 실행, 근무표 검증은 담당 영역이 아니다.
 
+## v3 요약 (2026-12-12)
+
+기존 ID 28개를 포함해 52개 Chunk를 제공한다. 원본의 S1–S7, 프로젝트가 검증하는 제약, 선택 가능한 모델링 방법을 metadata와 실제 프롬프트에 표시한다. `retrieve_knowledge`에는 `request_interpretation` category가 추가되었다. 편의 함수 기본값은 Sparse, 질의당 k=10이다.
+
+- [Agent 연동 및 데이터 계약](AGENT_INTEGRATION_V3.md)
+- [문헌·출처와 경계 처리](LITERATURE_V3.md)
+- [변경 전후 비교와 작업 로그](KNOWLEDGE_V3.md)
+- [검색 성능과 Context 실험](RETRIEVAL_V3.md)
+
+아래의 기존 사용 예와 v1·v2 실험 수치는 버전 비교를 위해 보존한다.
+
 ## 1. 구성
 
-- `knowledge/optimization.json`: 수리최적화 모델링 패턴 7개
-- `knowledge/nurse_rostering.json`: INRC-II H1–H4, S1–S7, 이력 및 데이터 규격 14개
-- `knowledge/nurse_rerostering.json`: 사건 반영, 과거 고정, 변경 최소화 및 정보 공개 7개
+- `knowledge/optimization.json`: 수리최적화 모델링 지식 13개
+- `knowledge/nurse_rostering.json`: INRC-II H1–H4, S1–S7, 이력 및 데이터 규격 17개
+- `knowledge/nurse_rerostering.json`: 사건 반영, 과거 고정, 변경 최소화 및 정보 공개 14개
+- `knowledge/request_interpretation.json`: 요청 해석과 정규화 규격 8개
 - `retriever.py`: JSON 로드 → chunk 단위 인덱싱 → metadata 필터 → 검색 → context 구성
 - `test_queries.json`, `evaluate.py`: 별도로 작성한 개발용 검색 질의 24개와 검색 평가
 - `tests/test_retriever.py`: 단위 테스트
@@ -34,7 +46,7 @@ python -m rag.evaluate --method hybrid --k 5 --output outputs/rag_hybrid_dev.csv
 
 Dense는 `intfloat/multilingual-e5-small` 사전학습 모델을 사용한다. 최초 실행 시 모델을 다운로드하므로 인터넷 접근과 설치 공간이 필요하다. E5 규약에 따라 passage/query 접두사를 붙이고, L2 정규화된 임베딩의 내적으로 정확한 cosine similarity를 계산한다. Hybrid는 sparse와 dense 순위를 RRF(rank constant 60)로 결합한다. Dense/Hybrid의 모델 다운로드 및 추론은 팀 Windows 환경에서 v1과 v2 모두 실행 확인되었다. v2 개발셋 비교는 §8을 참고한다. 실패 시 조용히 sparse로 전환하지 않는다.
 
-코퍼스가 28개이므로 인메모리 exact vector search를 사용한다. Chroma·FAISS를 요구하지 않으며 벡터 파일은 git에 올리지 않는다. sparse는 word/character n-gram TF-IDF cosine, dense는 의미 임베딩이다. 첫 호출에서 인덱스를 만들고 프로세스 내 캐시한다. 지식 파일이 수정되면 프로세스를 재시작한다. 현재 모델명·라이브러리 범위는 초안이며, 최종 실험 전에 실행한 라이브러리 버전과 모델 리비전을 기록해야 한다.
+코퍼스가 52개이므로 인메모리 exact vector search를 사용한다. Chroma·FAISS를 요구하지 않으며 벡터 파일은 git에 올리지 않는다. sparse는 word/character n-gram TF-IDF cosine, dense는 의미 임베딩이다. 첫 호출에서 인덱스를 만들고 프로세스 내 캐시한다. 지식 파일이 수정되면 프로세스를 재시작한다. 현재 모델명·라이브러리 범위는 초안이며, 최종 실험 전에 실행한 라이브러리 버전과 모델 리비전을 기록해야 한다.
 
 ## 3. 에이전트 담당자에게 제공할 인터페이스 (연동 제안, 팀 합의 전)
 
@@ -58,7 +70,7 @@ context = format_context(r, include_core=True)
 - `status`: `candidates` 또는 `no_evidence`; 검색 후보의 존재 여부이지 근거 충분성 판정이 아니다.
 - `hits`: ID, 제목, 분류, kind, 설명, 예시 수식, 출처, 절 번호, 순위, score.
 - `retrieval_ms`: 인덱스 최초 구축 시간을 제외한 조회 시간.
-- `category`: `optimization`, `nurse_rostering`, `nurse_rerostering` 중 선택 가능.
+- `category`: `optimization`, `nurse_rostering`, `nurse_rerostering`, `request_interpretation` 중 선택 가능.
 - `min_score`: sparse/dense cosine 하한(선택); hybrid RRF에는 적용하지 않는다. 아직 근거 충분성을 구분할 임계값으로 보정하지 않았다.
 
 복합 요청은 agent에서 요구사항을 분해해 각각 조회한 뒤 ID를 기준으로 중복 제거한다. 예를 들어 병가와 과거 고정을 별개 쿼리로 검색한다. `format_context`는 단일 결과 또는 `hits` 목록을 받고 출처와 함께 프롬프트용 문자열을 생성한다.
@@ -74,11 +86,11 @@ context = format_context(r, include_core=True)
 - 본 RAG는 실제 ID, 날짜, 인원, 금지 전환의 수치나 실제 법적 휴식시간을 추측하지 않는다. 실제 값은 observation에서 취득하고 정보가 부족하면 확인한다.
 - 모든 수정 결과는 `data.validate_roster` 등을 통해 검증한다. 잘못된 후보는 채택하지 않는다.
 
-## 5. 검색 개발 검증
+## 5. v1 검색 개발 검증
 
 `python -m rag.evaluate --k 5`는 검색만 실행하고 생성·Solver 없이 평가한다. 자체 작성한 21개 지원 질문과 3개 근거 없는 질문을 사용한다. Hit@k, EvidenceRecall@k, MRR@k는 지원 질문에 대해서만 계산한다. 근거 없는 질문에 대한 `unsupported_no_candidate_rate`는 후보 0개 비율이며, 최종 답변의 올바른 보류율이 아니다. 근거가 없는 질문에도 유사한 자료가 반환될 수 있으므로 Agent 단계에서 근거 확인/보류가 필요하다.
 
-현재 로컬 검증: 단위 테스트 10/10 통과. Sparse 개발셋(k=5): Hit 90.48%, EvidenceRecall 88.10%, MRR 0.6278. 순위 실패 및 복합 근거 누락 사례가 있으며 미지원 질문 3개 중 2개에는 후보가 반환되었다. 이를 숨기지 않고 dense/hybrid 및 query 분해 효과를 별도로 확인한다. 개발자가 작성한 질의이므로 독립 benchmark나 전체 Agent 성공률로 해석하면 안 된다. 최종 평가 질문은 벤치마크 담당자가 독립 작성하는 것이 권장된다.
+v1 기준 로컬 검증: 단위 테스트 10/10 통과. Sparse 개발셋(k=5): Hit 90.48%, EvidenceRecall 88.10%, MRR 0.6278. 순위 실패 및 복합 근거 누락 사례가 있으며 미지원 질문 3개 중 2개에는 후보가 반환되었다. 이를 숨기지 않고 dense/hybrid 및 query 분해 효과를 별도로 확인한다. 개발자가 작성한 질의이므로 독립 benchmark나 전체 Agent 성공률로 해석하면 안 된다. 최종 평가 질문은 벤치마크 담당자가 독립 작성하는 것이 권장된다.
 
 ## 6. 출처와 재현성
 
@@ -89,7 +101,6 @@ context = format_context(r, include_core=True)
 - AI 지원: 이 초안의 구조화 지식, 검색 코드 및 테스트 질의는 ChatGPT 지원으로 작성하였다. 팀원이 출처와 수식을 검토하고 실제 사용된 방식과 자체 수정 부분을 최종 발표/README에 기록한다.
 
 공통 `requirements.txt`, `.env.sample` 및 다른 담당자의 폴더는 수정하지 않았다. Dense 라이브러리를 최종 채택하면 팀 채팅에 알리고 공통 requirements에 반영한다. 실행 결과는 `outputs/`에 저장하고 git에 올리지 않는다.
-
 
 ## 7. v1 → v2 knowledge review (2026-12-12)
 
