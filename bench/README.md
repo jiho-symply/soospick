@@ -2,21 +2,47 @@
 
 담당: 벤치마크 담당 (이 폴더는 담당자만 수정)
 
-## 할 일
+`data/`의 **INRC-II 28일 2단계 편성(월초 최초 편성 → 2주차 사건 공개 후 재편성)** 규격에 맞춘 독립 평가·Oracle·베이스라인·실험 실행기입니다.
 
-- **테스트 시나리오**를 20개 안팎 만듭니다.
-  - 정상 상황
-  - 예외 상황: 서로 충돌하는 요청, 애매한 표현, 갑작스러운 결근, 해가 없는 요청 등
-- **비교 기준(Baseline)**을 최소 1개 정합니다. 예: LLM이 근무표를 직접 생성, 검증·수정 단계가 없는 고정 순서
-- **평가 지표**를 정합니다. 예: 꼭 지켜야 할 제약의 위반율, 목적값, 공정성, 실행 시간, 비용
-- 우리 에이전트와 비교 기준을 같은 조건에서 돌리고, 결과를 표로 정리합니다.
+## 구성
 
-## 다른 폴더와의 관계
+```
+bench/
+├─ interface.py      agent/ 및 baseline 공통 반환 스키마 (StageResult)
+├─ evaluator.py      Hard(validate_roster) + Soft(S1~S7) + 변경 칸 수 + NL 해석 정확도 채점기
+├─ oracle_gurobi.py  Gurobi 기반 INRC-II 28일 Oracle 솔버
+├─ baselines/
+│  ├─ greedy.py      규칙 기반 Greedy 휴리스틱 (MILP·NL 해석 없음)
+│  └─ llm_only.py    LLM 직접 편성 스켈레톤 (.env LLM_API_KEY 필요)
+├─ tests/
+│  └─ test_bench.py  평가기·Oracle·Greedy 단위 테스트
+├─ run_bench.py      2단계 일괄 실험 실행기 (Stage 1 -> Stage 2)
+└─ results/          최종 비교 결과 표 (CSV / Markdown)
+```
 
-- 에이전트(`agent/`)의 실행 함수를 불러서 시나리오를 돌립니다.
-- 인스턴스는 `data/`에서 가져옵니다.
+## `agent/` 연동 규격 (`bench/interface.py`)
 
-## 결과 저장
+`data.get_observation()` 입력을 받아 실행한 뒤 `StageResult` 형식으로 반환해 주세요.
 
-- 실험 중 나온 로그와 중간 결과는 `outputs/`에 저장합니다. git에 올라가지 않습니다.
-- 발표에 쓸 최종 결과만 `bench/results/`에 올립니다.
+- `roster`: `[{"nurse_id": str, "date": "YYYY-MM-DD", "shift": str, "skill": str | None}, ...]` (`data/README_forjiho.md`와 동일)
+- `status`: `"ok" | "optimal" | "feasible" | "infeasible" | "timeout" | "error"`
+- `parsed_requests`: 에이전트가 자연어로부터 해석·정규화한 요청 리스트 (`evaluate_parsed_requests()`로 정확도·누락률 독립 채점)
+- `retry_count`, `tool_calls`, `elapsed_sec`, `prompt_tokens`, `completion_tokens`, `estimated_cost_usd`
+
+## 실행 방법
+
+레포 최상위 폴더에서 실행합니다.
+
+```bash
+# 단위 테스트
+python -m unittest discover -s bench/tests -v
+
+# 30명 병동, seed=42 기준 Oracle vs Greedy 비교
+python -m bench.run_bench --runners oracle greedy --instances inrc2_30n_28d --seeds 42 --time-limit 15 --save-results
+
+# 전체 3병동(30/40/50명) × 4시나리오 × 3시드 (36조합) 실행 및 저장
+python -m bench.run_bench --runners oracle greedy --seeds 0 1 42 --time-limit 15 --save-results
+```
+
+- 상세 JSON 로그는 git 제외 폴더인 `outputs/`에 저장됩니다.
+- `--save-results` 지정 시 `bench/results/inrc2_summary.csv`와 `bench/results/inrc2_summary.md`가 생성됩니다.
