@@ -22,6 +22,8 @@ bench/
 
 ## `agent/` 연동 규격 (`bench/interface.py`)
 
+자세한 연동 예시와 필수/권장 필드는 [에이전트 연동 가이드 (README_forjiho.md)](README_forjiho.md)를 참고하세요.
+
 `data.get_observation()` 입력을 받아 실행한 뒤 `StageResult` 형식으로 반환해 주세요.
 
 - `roster`: `[{"nurse_id": str, "date": "YYYY-MM-DD", "shift": str, "skill": str | None}, ...]` (`data/README_forjiho.md`와 동일)
