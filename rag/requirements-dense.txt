@@ -1,0 +1,2 @@
+# Optional: multilingual semantic embeddings; first use downloads model weights.
+sentence-transformers>=3,<6
