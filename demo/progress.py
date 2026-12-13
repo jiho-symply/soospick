@@ -40,7 +40,7 @@ def summarize(node: str, s: dict, r: dict | None, interrupts: list) -> str:
     if node == "intake":
         total = len(s["observation"]["requests"])
         new = len(r.get("pending") or [])
-        what = "재편성" if r.get("problem") == "rerostering" else "신규 편성"
+        what = "재편성" if r.get("problem") == "rerostering" else "정규편성"
         reuse = f" · 앞서 해석한 {total - new}건 재사용" if total > new else ""
         return f"{what} · 받은 요청 {total}건 중 새로 해석할 {new}건{reuse}"
     if node == "interpret":

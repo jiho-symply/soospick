@@ -23,8 +23,6 @@ WEEK = "월화수목금토일"
 
 # Simplified nurse types -> INRC-II skills.
 TYPES = {"책임": ["HeadNurse", "Nurse"], "일반": ["Nurse"], "보조": ["Caretaker"]}
-TYPE_NOTE = {"책임": "책임간호사 (HeadNurse·Nurse 자격)", "일반": "일반간호사 (Nurse 자격)",
-             "보조": "보조인력 (Caretaker 자격)"}
 
 
 SHIFTS = ["Early", "Day", "Late", "Night"]
@@ -113,7 +111,7 @@ def build_ward(counts: dict[str, int]) -> tuple[dict | None, str]:
     for level in range(4):
         inst = _instance(nurses, _coverage(nurses, level), tag)
         if _solvable(inst):
-            note = "" if level == 0 else f"인원이 적어 필요 인원을 {level}단계 낮췄습니다."
+            note = "" if level == 0 else "인원이 적어 근무별 필요 인원을 낮췄습니다."
             return inst, note
     return None, "이 인원으로는 필요 인원을 최소로 낮춰도 근무표가 나오지 않습니다. 간호사를 늘려 주세요."
 
@@ -124,25 +122,22 @@ def type_of(inst: dict, nurse_id: str) -> str:
 
 
 def ward_md(inst: dict, note: str = "") -> str:
-    names = " · ".join(f"{n['name']}({type_of(inst, n['nurse_id'])})" for n in inst["nurses"])
-    table =["| 필요 인원 (최소/목표) | " + " | ".join(SHIFTS) + " |", "|---|" + "---|" * len(SHIFTS)]
-    for part in ("평일", "주말"):
-        cells = []
-        for s in SHIFTS:
-            rows = [r for r in inst["coverage"] if r["shift"] == s
-                    and (date.fromisoformat(r["date"]).weekday() >= 5) == (part == "주말")]
-            first = rows[0]["date"]
-            day = [r for r in rows if r["date"] == first]
-            lo = sum(r["minimum"] for r in day)
-            hi = sum(r["target"] for r in day)
-            cells.append(f"{lo}/{hi}")
-        table.append(f"| {part} | " + " | ".join(cells) + " |")
-    lines = [f"**병동** {len(inst['nurses'])}명 · {START} – {END} (4주) · 4교대 (Early/Day/Late/Night)",
-             names, "\n".join(table),
-             "<small>계약: 4주 15–22회 근무, 연속 근무 3–5일, 주말 근무 2회 이하 (위반 시 soft 비용). "
-             "금지 근무 전환·하루 한 근무·최소 인원·필수 자격은 반드시 지킵니다.</small>"]
+    """Two short lines: size and period, then which names have which role."""
+    runs, last = [], None
+    for n in inst["nurses"]:
+        kind = type_of(inst, n["nurse_id"])
+        if runs and kind == last:
+            runs[-1][2] = n["name"].removeprefix("간호사")
+        else:
+            runs.append([kind, n["name"].removeprefix("간호사"), None])
+        last = kind
+    count = {k: sum(type_of(inst, n["nurse_id"]) == k for n in inst["nurses"]) for k in TYPES}
+    who = ", ".join(f"간호사{a}" + (f"–{b}" if b else "") + f" {k}" for k, a, b in runs)
+    head = (f"**간호사 {len(inst['nurses'])}명** (" + " · ".join(f"{k} {v}" for k, v in count.items() if v)
+            + ") · 2/1부터 4주 · 4교대")
+    lines = [head, f"<small>{who} · 나머지 규칙은 INRC-II 기본값</small>"]
     if note:
-        lines.insert(1, f"⚠️ {note}")
+        lines.append(f"<small>⚠️ {note}</small>")
     return "\n\n".join(lines)
 
 
@@ -151,24 +146,99 @@ def _day(d: int) -> str:
     return f"{d}일({WEEK[dd.weekday()]})"
 
 
+def _md(d: date) -> str:
+    return f"{d.month}/{d.day}"
+
+
+def _picker(people: list[dict]):
+    """Pick people by position, falling back to someone not used yet when the ward is small."""
+    used: set[str] = set()
+
+    def pick(i: int) -> dict | None:
+        order = people[min(i, len(people) - 1):] + people if people else []
+        hit = next((n for n in order if n["nurse_id"] not in used), None)
+        if hit:
+            used.add(hit["nurse_id"])
+        return hit
+    return pick
+
+
 def suggestions(inst: dict) -> list[tuple[str, str, str]]:
-    """(label, speaker nurse_id or 'head_nurse', text) - three to five quick requests for this ward."""
+    """(short label, speaker nurse_id or 'head_nurse', text) for the first roster of the month."""
     nurses = inst["nurses"]
-    regular = [n for n in nurses if "Nurse" in n["skills"]]
+    pick = _picker([n for n in nurses if "Nurse" in n["skills"]])
+    aides = [n for n in nurses if "Caretaker" in n["skills"]]
     out = []
-    if regular:
-        a = regular[min(2, len(regular) - 1)]
-        out.append((a["nurse_id"], f"{_day(8)}은 가능하면 쉬고 싶어요."))
-    if len(regular) >= 2:
-        b = regular[min(3, len(regular) - 1)]
-        out.append((b["nurse_id"], f"{_day(6)}과 {_day(7)} 나이트 근무는 가급적 피하고 싶어요."))
-    if len(nurses) >= 2:
-        sick = nurses[min(4, len(nurses) - 1)]
-        out.append(("head_nurse", f"{sick['name']} 선생님이 10일부터 사흘간 병가입니다. 모든 근무에서 빼 주세요."))
-    out.append(("head_nurse", f"{_day(12)} 나이트에 Nurse 자격 인원을 1명 늘려 주세요."))
-    out.append(("head_nurse", "나이트 근무가 한 사람에게 몰리지 않게 해 주세요."))
-    name = {n["nurse_id"]: n["name"] for n in nurses}
-    return [(f"{'수간호사' if sp == 'head_nurse' else name[sp]}: {text}", sp, text) for sp, text in out[:5]]
+    if a := pick(2):
+        out.append((f"{a['name']} · 8일 휴무 희망", a["nurse_id"], f"{_day(8)}은 가능하면 쉬고 싶어요."))
+    if b := pick(3):
+        out.append((f"{b['name']} · 6–7일 나이트 피하기", b["nurse_id"],
+                    f"{_day(6)}과 {_day(7)} 나이트 근무는 가급적 피하고 싶어요."))
+    if c := pick(4):
+        out.append((f"{c['name']} · 15–17일 휴가", "head_nurse",
+                    f"{c['name']} 선생님 15~17일 연차 휴가가 승인됐습니다. 근무에서 빼 주세요."))
+    if d := pick(5):
+        out.append((f"{d['name']} · 22–24일 이브닝 피하기", d["nurse_id"],
+                    "22일부터 24일까지 저녁 수업이 있어서 가능하면 이브닝 근무는 빼 주세요."))
+    if e := pick(6):
+        out.append((f"{e['name']} · 13–14일 주말 휴무 희망", e["nurse_id"],
+                    f"{_day(13)}과 {_day(14)}은 가족 행사가 있어 가능하면 쉬고 싶어요."))
+    if f := pick(1):
+        out.append((f"{f['name']} · 25일 교육(근무 불가)", f["nurse_id"],
+                    f"{_day(25)}은 병원 지정 외부 교육이라 근무할 수 없습니다."))
+    if aides:
+        g = aides[0]
+        out.append((f"{g['name']} · 2–5일 얼리 피하기", g["nurse_id"],
+                    "2일부터 5일까지 아이 등원 때문에 가능하면 얼리 근무는 피하고 싶어요."))
+    out += [("12일 나이트 Nurse +1명", "head_nurse", f"{_day(12)} 나이트에 Nurse 자격 인원을 1명 늘려 주세요."),
+            ("나이트 고르게 나누기", "head_nurse", "나이트 근무가 한 사람에게 몰리지 않게 해 주세요."),
+            ("주말 근무 고르게 나누기", "head_nurse", "주말 근무도 특정 간호사에게 몰리지 않게 고르게 나눠 주세요."),
+            ("희망 휴무 최대한 반영", "head_nurse", "이번 달은 간호사들의 희망 휴무를 최대한 들어주세요.")]
+    return out
+
+
+def replan_suggestions(inst: dict, roster: list[dict], as_of: str) -> list[tuple[str, str, str]]:
+    """Requests that make sense in the middle of the month, built from the adopted roster.
+
+    The people named actually work on the days involved, so each request changes something.
+    """
+    d0, end = date.fromisoformat(as_of), date.fromisoformat(END)
+    left = (end - d0).days + 1
+    # regular nurses first: taking a charge nurse or an aide out is more likely to leave a shift short
+    names = {n["nurse_id"]: n["name"] for n in sorted(inst["nurses"], key=lambda n: n["skills"] != ["Nurse"])}
+    shift_on = {(r["nurse_id"], r["date"]): r["shift"] for r in roster}
+    used: set[str] = set()
+
+    def working(d: date, shift: str | None = None) -> str | None:
+        for nid in names:
+            s = shift_on.get((nid, d.isoformat()))
+            if s and nid not in used and (shift is None or s == shift):
+                used.add(nid)
+                return nid
+        return None
+
+    out = []
+    if nid := working(d0):
+        span = min(3, left)
+        last = d0 + timedelta(days=span - 1)
+        when = "오늘" if span == 1 else f"오늘부터 {({2: '이틀', 3: '사흘'})[span]}간"
+        out.append((f"{names[nid]} 병가 · {_md(d0)}" + (f"–{_md(last)}" if span > 1 else ""), "head_nurse",
+                    f"{names[nid]} 선생님이 {when} 병가입니다. 모든 근무에서 빼 주세요."))
+    if left >= 2 and (nid := working(d0 + timedelta(days=1))):
+        out.append((f"{names[nid]} · 내일({_md(d0 + timedelta(days=1))}) 긴급 휴가", nid,
+                    "내일 집안에 급한 일이 생겨서 근무가 어렵습니다. 죄송합니다."))
+    for k in range(2, left):
+        d = d0 + timedelta(days=k)
+        if nid := working(d, "Night"):
+            out.append((f"{names[nid]} · {d.day}일 나이트 빼기 희망", nid,
+                        f"{_day(d.day)} 나이트는 가능하면 빼 주실 수 있을까요?"))
+            break
+    busy = min(d0 + timedelta(days=3), end)
+    out += [(f"{busy.day}일 데이 Nurse +1명", "head_nurse",
+             f"환자가 늘어서 {_day(busy.day)} 데이에 Nurse 자격 인원을 1명 늘려 주세요."),
+            ("바뀌는 칸 8칸 이내", "head_nurse", "이미 공지한 근무표라 바뀌는 칸은 8칸 이내로 해 주세요."),
+            ("기존 표 최대한 유지", "head_nurse", "기존 근무표에서 가능한 한 적게 바꿔 주세요.")]
+    return out
 
 
 def observe(inst: dict, requests: list[dict], as_of: str, current_roster: list | None = None,

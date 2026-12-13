@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import date
 
 from agent import llm as L
+from agent.inrc2_model import realistic_enabled
 from agent.spec import default_spec
 from data.instances import days_between
 
@@ -38,27 +39,33 @@ def roster_html(inst: dict | None, roster: list | None, prev: list | None = None
         head.append(f"<th style='{style}'>{dd.day}<br>{WEEK[dd.weekday()]}</th>")
     rows, changed = [], 0
     for n in inst["nurses"]:
-        nid, tds, work, nights = n["nurse_id"], [], 0, 0
+        nid, tds, work, nights, mine = n["nurse_id"], [], 0, 0, 0
         for d in dates:
             s, k = now.get((nid, d), (None, None))
-            diff = prev is not None and before.get((nid, d), (None, None)) != (s, k)
-            changed += diff
+            old = before.get((nid, d), (None, None))
+            diff = prev is not None and old != (s, k)
+            mine += diff
             work += s is not None
             nights += s == "Night"
             border = "outline:2px solid #dc2626;outline-offset:-2px;" if diff else ""
             title = f"{s} / {k}" if s else "휴무"
+            if diff:
+                title += " · 이전 " + (f"{old[0]} / {old[1]}" if old[0] else "휴무")
             tds.append(f"<td title='{title}' style='background:{COLORS.get(s, OFF_COLOR)};{border}'>{SHORT.get(s, '')}</td>")
+        changed += mine
+        extra = f"<td style='color:#b91c1c!important'>{mine or ''}</td>" if prev is not None else ""
         rows.append(f"<tr><th>{html.escape(n.get('name') or nid)} <small>{nid}</small></th>{''.join(tds)}"
-                    f"<td>{work}</td><td>{nights}</td></tr>")
+                    f"<td>{work}</td><td>{nights}</td>{extra}</tr>")
     legend = "E Early · D Day · L Late · N Night · 빈칸 휴무 · 칸에 마우스를 올리면 자격 표시"
     if as_of:
         legend += " · 회색 날짜 = 고정된 과거"
     if prev is not None:
-        legend += f" · 빨간 테두리 = 기존 표에서 바뀐 칸 {changed}개 (근무조 또는 자격)"
+        legend += f" · 빨간 테두리 = 비교 기준에서 바뀐 칸 {changed}개 (근무조 또는 자격, 마우스를 올리면 이전 값)"
     return ("<style>.rt{border-collapse:collapse;width:auto!important}"
             ".rt td,.rt th{border:1px solid #9ca3af;padding:1px 4px;text-align:center;font-size:11px;"
             "white-space:nowrap;min-width:0!important}.rt td{color:#111!important;font-weight:600}</style>"
-            f"<div style='overflow-x:auto'><table class='rt'><tr><th></th>{''.join(head)}<th>근무</th><th>N</th></tr>"
+            f"<div style='overflow-x:auto'><table class='rt'><tr><th></th>{''.join(head)}<th>근무</th><th>N</th>"
+            + ("<th>바뀜</th>" if prev is not None else "") + "</tr>"
             f"{''.join(rows)}</table></div><p><small>{legend}</small></p>")
 
 
@@ -76,7 +83,7 @@ def info_md(v: dict | None) -> str:
     if not v:
         return ""
     problem = v.get("problem")
-    head = f"**상태** `{v.get('status') or '진행 중'}` · " + ("재편성" if problem == "rerostering" else "신규 편성")
+    head = f"**상태** `{v.get('status') or '진행 중'}` · " + ("재편성" if problem == "rerostering" else "정규편성")
     if problem == "rerostering":
         head += f" · 기준일 {v['observation']['as_of']} (이전 날짜 고정)"
     lines = [head,
@@ -94,6 +101,9 @@ def info_md(v: dict | None) -> str:
         lines.append("**모델 사양** 가중치 " + (", ".join(diff) if diff else "기본값 그대로")
                      + (" · 선택 요소 " + ", ".join(opts) if opts else "")
                      + f" · 솔버 {v.get('solver')}" + (f" · 근거 {', '.join(spec['evidence'])}" if spec.get("evidence") else ""))
+        lines.append("**현실 근무 보정** " + ("켜짐 · 나이트 최대 3연속, 나이트 뒤 이틀 쉬고 얼리·데이, 역할별 공정성 "
+                                         "(soft 비용은 평가기 기준이라 보정 비용은 빠짐)" if realistic_enabled()
+                                         else "꺼짐 (REALISTIC_ROSTER=0) · 목적식 = 평가기 soft 비용"))
     si = v.get("solver_info")
     if si:
         lines.append(f"**솔버 결과** {si['solver']} {si['status']} {si['seconds']}초 · 변수 {si['size']['vars']} · "

@@ -56,15 +56,12 @@ def _md_date(d: str | None) -> str:
 
 def case_md(c: dict) -> str:
     inst = load_instance(c["iid"])
-    reqs = inst["initial_requests"]
-    head = sum((r.get("speaker") or {}).get("role") == "head_nurse" for r in reqs)
     events = c["case"]["events"]
-    who = sorted({speaker_text(inst, e["message"]["speaker"]) for e in events})
-    return (f"**사례** `{c['case']['scenario_id']}` · {load_scenario(c['scenario'])['description']}\n\n"
-            f"- **1단계** {_md_date(inst['start_date'])} 월초 편성 · 입력 요청 {len(reqs)}건 "
-            f"(수간호사 지시 {head}, 간호사 희망 {len(reqs) - head})\n"
-            f"- **2단계** {_md_date(c['event_date'])} 사건 공개 후 재편성 · 입력 사건 {len(events)}건 · 보낸 사람 {', '.join(who)}\n"
-            f"- 시드는 2단계 사건의 공개일과 대상 간호사를 정합니다. 1단계 입력은 시드와 상관없이 같습니다.")
+    who = ", ".join(sorted({speaker_text(inst, e["message"]["speaker"]) for e in events}))
+    stage2 = (f"2단계 {_md_date(c['event_date'])} 사건 {len(events)}건 ({who})" if events else "2단계 없음")
+    return (f"**시나리오: {c['scenario']}** · {load_scenario(c['scenario'])['description']}\n\n"
+            f"<small>1단계 {_md_date(inst['start_date'])} 정규편성 요청 {len(inst['initial_requests'])}건 → {stage2}"
+            f" · 시드는 2단계 사건의 날짜와 대상만 바꿉니다</small>")
 
 
 def input_rows(c: dict, stage: int, parsed: list | None) -> list[list]:
@@ -97,52 +94,59 @@ def _pct(x):
     return "—" if x is None else f"{x:+.2f}%"
 
 
-def _bool(valid, errors):
+def _ok(valid, errors) -> str:
     if valid is None:
         return "—"
-    return ("✅ 유효" if valid else "❌ 무효") + (f" (필수 위반 {fmt(int(errors))}건)" if errors is not None else "")
+    return "✅" if valid else ("❌ " + (f"{int(errors)}건" if errors else ""))
 
 
-def stage_md(c: dict, stage: int, run: dict | None) -> str:
-    name = "1단계 · 월초 편성" if stage == 1 else f"2단계 · {_md_date(c['event_date'])} 재편성"
-    if c["event_date"] is None and stage == 2:
-        return f"#### {name}\n\n이 사례에는 사건이 없습니다."
-    o = stored("oracle", c["iid"], c["scenario"], c["seed"], STAGES[stage])
+def _stage_cells(c: dict, stage: int, run: dict | None) -> tuple[dict, list[str]]:
+    """Cells 'agent / oracle' per criterion for one stage, and the notes for under the table."""
+    if stage == 2 and c["event_date"] is None:
+        return {}, []
+    o = stored("oracle", c["iid"], c["scenario"], c["seed"], STAGES[stage]) or {}
+    pair = lambda a, b: f"{a} / {b}"  # noqa: E731
     if run is None:
-        hint = "1단계를 먼저 실행하세요." if stage == 2 else "실행 전입니다."
-        return f"#### {name}\n\n{hint}" + (f" 저장된 Oracle soft 비용 {fmt(o.get('soft_total'))}." if o else "")
-    res, ev, parse = run["res"], run["ev"], run["parse"]
-    rate = parse.get("exact_match_rate")
-    parse_txt = (f"{parse['exact_matches']}/{parse['expected_count']} ({rate:.0%})" if rate is not None else "—")
-    tok = res.prompt_tokens + res.completion_tokens
-    rows = [("상태", res.status, (o or {}).get("status")),
-            ("유효성", _bool(ev.get("valid"), ev.get("hard_error_count")),
-             _bool((o or {}).get("valid"), (o or {}).get("hard_errors")) if o else "—"),
-            ("soft 비용 (낮을수록 좋음)", fmt(ev.get("soft_total")), fmt((o or {}).get("soft_total"))),
-            ("Oracle 대비 격차", _pct(ev.get("optimality_gap_pct")), "기준" if o else "—")]
-    if stage == 2:
-        rows.append(("바뀐 칸 (1단계 표 대비)", fmt(ev.get("changes_from_base")), fmt((o or {}).get("changes"))))
-    rows += [("나이트 횟수 편차", fmt(ev.get("night_std")), fmt((o or {}).get("night_std"))),
-             ("주말 근무 편차", fmt(ev.get("weekend_std")), fmt((o or {}).get("weekend_std"))),
-             ("해석 정확도 (운영 지시 제외)", parse_txt, "정답 요청 사용"),
-             ("소요 시간", f"{res.elapsed_sec:.1f}초", f"{(o or {}).get('elapsed_sec') or 0:.1f}초" if o else "—"),
-             ("재시도 · 토큰", f"{res.retry_count}회 · {tok:,}", f"{int((o or {}).get('retry_count') or 0)}회 · "
-              f"{int((o or {}).get('tokens') or 0):,}" if o else "—")]
-    lines = [f"#### {name}", "| 기준 | 에이전트 (이번 실행) | Oracle (저장된 결과) |", "|---|---|---|"]
-    lines += [f"| {a} | {b} | {c_ if c_ is not None else '—'} |" for a, b, c_ in rows]
-    note = (f"Oracle: 정답 요청으로 같은 모델을 푼 결과 · {o['source']}" if o
-            else "저장된 Oracle 결과에 이 사례가 없어 격차를 계산하지 않았습니다.")
-    if (ev.get("optimality_gap_pct") or 0) < 0:
-        note += "\n\n음수 격차: 저장된 Oracle도 시간 제한 안에서 찾은 해(최적 증명 아님)라 에이전트가 더 낮을 수 있습니다."
-    if ev.get("hard_errors"):
-        note += f"\n\n필수 위반 예: {ev['hard_errors'][:3]}"
-    if parse.get("missing_ids"):
-        note += f"\n\n해석하지 못한 요청: {', '.join(parse['missing_ids'][:10])}"
-    return "\n".join(lines) + f"\n\n<small>{note}</small>"
+        res = ev = parse = None
+    else:
+        res, ev, parse = run["res"], run["ev"], run["parse"]
+    rate = (parse or {}).get("exact_match_rate")
+    cells = {
+        "상태": pair(res.status if res else "—", o.get("status") or "—"),
+        "유효성": pair(_ok((ev or {}).get("valid"), (ev or {}).get("hard_error_count")) if ev else "—",
+                    _ok(o.get("valid"), o.get("hard_errors")) if o else "—"),
+        "soft 비용 ↓": pair(fmt((ev or {}).get("soft_total")), fmt(o.get("soft_total"))),
+        "Oracle 대비 격차": _pct((ev or {}).get("optimality_gap_pct")),
+        "바뀐 칸": pair(fmt((ev or {}).get("changes_from_base")), fmt(o.get("changes"))) if stage == 2 else "—",
+        "나이트 편차": pair(fmt((ev or {}).get("night_std")), fmt(o.get("night_std"))),
+        "주말 편차": pair(fmt((ev or {}).get("weekend_std")), fmt(o.get("weekend_std"))),
+        "해석 정확도": f"{parse['exact_matches']}/{parse['expected_count']} ({rate:.0%})" if rate is not None else "—",
+        "시간": pair(f"{res.elapsed_sec:.0f}초" if res else "—", f"{o['elapsed_sec']:.0f}초" if o.get("elapsed_sec") else "—"),
+        "재시도 · 토큰": f"{res.retry_count}회 · {res.prompt_tokens + res.completion_tokens:,}" if res else "—",
+    }
+    notes = []
+    if ev and (ev.get("optimality_gap_pct") or 0) < 0:
+        notes.append(f"{stage}단계 격차가 음수: 저장된 Oracle도 시간 제한 안에서 찾은 해라 에이전트가 더 낮을 수 있습니다.")
+    if ev and ev.get("hard_errors"):
+        notes.append(f"{stage}단계 필수 위반 예: {ev['hard_errors'][:3]}")
+    if parse and parse.get("missing_ids"):
+        notes.append(f"{stage}단계에서 정답과 다른 요청: {', '.join(parse['missing_ids'][:10])}")
+    if o.get("source"):
+        notes.append(f"Oracle: {o['source']}")
+    elif not o:
+        notes.append(f"{stage}단계: 저장된 Oracle 결과가 없어 격차를 계산하지 않았습니다.")
+    return cells, notes
 
 
 def summary_md(c: dict, sess: dict) -> str:
-    return stage_md(c, 1, sess.get(1)) + "\n\n" + stage_md(c, 2, sess.get(2))
+    one, n1 = _stage_cells(c, 1, sess.get(1))
+    two, n2 = _stage_cells(c, 2, sess.get(2))
+    head2 = f"2단계 재편성 · {_md_date(c['event_date'])}" if c["event_date"] else "2단계 · 사건 없음"
+    lines = ["<small>칸 = 에이전트 (이번 실행) / Oracle (저장된 결과) · ↓ 낮을수록 좋음</small>", "",
+             f"| 기준 | 1단계 정규편성 · {_md_date(load_instance(c['iid'])['start_date'])} | {head2} |", "|---|---|---|"]
+    lines += [f"| {k} | {one.get(k, '—')} | {two.get(k, '—')} |" for k in one]
+    notes = list(dict.fromkeys(n1 + n2))       # one source line when both stages share the file
+    return "\n".join(lines) + ("\n\n<small>" + "<br>".join(notes) + "</small>" if notes else "")
 
 
 # --------------------------------------------------------------------------- handlers
@@ -184,7 +188,7 @@ def run_stage(stage: int):
             sess[2] = None
             obs = get_observation(c["case"], inst["start_date"])
             prev, as_of = None, None
-            label = f"(1단계 실행 · 월초 요청 {len(obs['requests'])}건)"
+            label = f"(1단계 실행 · 정규편성 요청 {len(obs['requests'])}건)"
         else:
             base = (sess.get(1) or {}).get("res")
             if not base or not base.roster or not c["event_date"]:
@@ -235,32 +239,34 @@ def on_view(stage_view, sess, iid, scenario, seed):
 
 # --------------------------------------------------------------------------- layout
 def build() -> None:
+    """Top: case and stage buttons. Middle: progress (left) and scores (right). Bottom: tabs."""
     c0 = case_of(INSTANCES[0], "compound_disruption", 42)
     sess = gr.State(new_session(INSTANCES[0], "compound_disruption", 42))
-    gr.Markdown("데이터 사례를 골라 벤치마크와 같은 방식(되묻기·승인 없음)으로 단계별로 돌립니다. "
-                "**1단계**가 끝나야 **2단계**를 누를 수 있습니다. 점수는 벤치마크 평가기로 계산하고, "
-                "Oracle은 `bench/results`에 저장된 결과와 비교합니다.")
-    with gr.Row():
-        iid = gr.Dropdown(INSTANCES, value=INSTANCES[0], label="병동")
+    with gr.Row(equal_height=False):
+        iid = gr.Dropdown(INSTANCES, value=INSTANCES[0], label="병동", scale=1, min_width=170)
         scenario = gr.Dropdown([(f"{s}: {load_scenario(s)['description']}", s) for s in SCENARIOS],
-                               value="compound_disruption", label="시나리오")
-        seed = gr.Dropdown(SEEDS, value=42, label="시드")
-        tl = gr.Number(value=15, precision=0, minimum=5, maximum=120, label="솔버 시간(초)")
-        rag = gr.Checkbox(value=True, label="지식 검색")
-    case = gr.Markdown(case_md(c0))
+                               value="compound_disruption", label="시나리오", scale=3, min_width=240)
+        seed = gr.Dropdown(SEEDS, value=42, label="시드", scale=0, min_width=100)
+        tl = gr.Number(value=60, precision=0, minimum=5, label="솔버 시간(초) · 벤치마크 기본 60", scale=1, min_width=210)
+        rag = gr.Checkbox(value=True, label="지식 검색 (RAG)", scale=0, min_width=150)
+    case = gr.Markdown(case_md(c0), elem_classes="summary-md")
     with gr.Row():
-        go1 = gr.Button("1단계 실행 · 월초 편성", variant="primary")
-        go2 = gr.Button("2단계 실행 · 사건 공개일 재편성", interactive=False)
-    with gr.Row():
-        with gr.Column(scale=2):
-            chat = gr.Chatbot(height=520, label="진행 상황")
-        with gr.Column(scale=3):
+        go1 = gr.Button("1단계 실행 · 정규편성", variant="primary")
+        go2 = gr.Button("2단계 실행 · 재편성 (사건 공개일부터)", interactive=False)
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=1):
+            chat = gr.Chatbot(height=480, label="진행 상황",
+                              placeholder="1단계 → 2단계 순서로 실행하세요. 되묻기·승인 없이 벤치마크와 같은 방식으로 "
+                                          "돌고, 점수는 벤치마크 평가기로 냅니다.")
+        with gr.Column(scale=1):
             summary = gr.Markdown(summary_md(c0, sess.value))
-            stage_view = gr.Radio(["1단계 입력", "2단계 입력"], value="1단계 입력", label="입력 문장과 해석 대조")
-            table = gr.Dataframe(headers=IN_COLS, value=input_rows(c0, 1, None), wrap=True, max_height=420,
+    with gr.Tabs():
+        with gr.Tab("입력 문장과 해석 대조"):
+            stage_view = gr.Radio(["1단계 입력", "2단계 입력"], value="1단계 입력", show_label=False)
+            table = gr.Dataframe(headers=IN_COLS, value=input_rows(c0, 1, None), wrap=True, max_height=460,
                                  column_widths=["6%", "13%", "8%", "35%", "16%", "16%", "6%"])
-            with gr.Accordion("근무표", open=False):
-                roster = gr.HTML(roster_html(None, None))
+        with gr.Tab("근무표"):
+            roster = gr.HTML(roster_html(None, None))
     pick = [iid, scenario, seed]
     for ctrl in pick:
         ctrl.change(on_case, pick, [case, sess, chat, summary, stage_view, table, roster, go1, go2])

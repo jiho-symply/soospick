@@ -31,11 +31,11 @@ body, gradio-app {
   height: 100%;
 }
 
-/* Panels: frosted white cards so the scene shows around and faintly through them. */
+/* Panels: near-opaque white cards so the scene shows around and faintly through them.
+   No backdrop-filter: it makes a card the anchor of position:fixed children, and Gradio draws
+   dropdown lists and the date picker with position:fixed, so they would be clipped inside the card. */
 .gradio-container .block, .gradio-container .form {
   background: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 /* text-only blocks (title, status) would otherwise touch the card edge */
 .gradio-container .block.hide-container:has(.prose :is(p, h2, li)) {
@@ -94,3 +94,97 @@ footer, footer a, footer button {
 /* tab bar: readable on the night sky */
 .gradio-container .tab-wrapper { background: rgba(255, 255, 255, .9); border-radius: 10px; padding: 0 6px; }
 .gradio-container .tab-container button { font-weight: 600; }
+
+/* disabled buttons: opaque, so their label stays readable over the scene */
+.gradio-container button:disabled { opacity: 1 !important; background: #e5e7eb !important; color: #4b5563 !important;
+  border-color: #d1d5db !important; }
+
+/* Chat input bar under the conversation: who is speaking, the sentence, send. Stands out from the cards. */
+/* Input bar under the chat: one quiet rounded bar (speaker | text | send); orange only while typing.
+   Gradio puts the class on two nested group divs, so the inner one is reset. */
+.gradio-container .prompt-bar {
+  border: 1px solid #d4d4d8 !important; border-radius: 12px !important; padding: 4px 4px 4px 0 !important;
+  background: #fff !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important; }
+.gradio-container .prompt-bar:focus-within {
+  border-color: #f97316 !important; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important; }
+.gradio-container .prompt-bar .prompt-bar, .gradio-container .prompt-bar .prompt-bar:focus-within {
+  border: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.gradio-container .prompt-bar .styler, .gradio-container .prompt-bar .row, .gradio-container .prompt-bar .block,
+.gradio-container .prompt-bar .wrap, .gradio-container .prompt-bar label, .gradio-container .prompt-bar .wrap-inner {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.gradio-container .prompt-bar .row { gap: 0 !important; align-items: center !important; flex-wrap: nowrap !important; }
+.gradio-container .prompt-bar .speaker { border-right: 1px solid #e4e4e7 !important; border-radius: 0 !important; }
+.gradio-container .prompt-bar .speaker input { font-weight: 600 !important; color: #c2410c !important; }
+.gradio-container .prompt-bar .prompt textarea, .gradio-container .prompt-bar .prompt input {
+  font-size: 15px !important; padding: 8px 12px !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; }
+.gradio-container .prompt-bar .send {
+  background: #f97316 !important; color: #fff !important; border: none !important; border-radius: 8px !important;
+  height: 36px !important; min-height: 36px !important; padding: 0 16px !important; }
+.gradio-container .prompt-bar .send:hover { background: #ea580c !important; }
+
+/* Keep text inside cards off the card edges. */
+.gradio-container .placeholder-content { padding: 0 28px !important; }                 /* empty chat hint */
+.gradio-container .table-container .header-row { padding: 6px 10px 2px !important; }   /* table titles */
+
+/* Ward box: headcount inputs as one slim line ("책임 [2] 일반 [6] 보조 [2] [병동 다시 만들기]"). */
+.ward-box > .row, .ward-box .row:has(> .ward-edit) { align-items: center !important; }
+.ward-box .ward-edit { flex: 0 0 auto !important; width: auto !important; align-items: center !important; flex-wrap: nowrap !important;
+                       gap: 10px !important; padding: 0 16px !important; background: transparent !important; }
+.ward-box .ward-edit > .form, .ward-box .ward-edit .block.ward-num { flex: 0 0 auto !important; width: auto !important;
+                       min-width: 0 !important; background: transparent !important; border: 0 !important;
+                       box-shadow: none !important; padding: 0 !important; }
+.ward-box .ward-edit > .form { display: flex !important; flex-direction: row !important; gap: 12px !important; }
+.ward-box .ward-num label { display: flex !important; flex-direction: row !important; align-items: center !important;
+                            gap: 6px !important; }
+.ward-box .ward-num [data-testid="block-info"] { margin: 0 !important; white-space: nowrap; font-size: 13px; }
+.ward-box .ward-num input[type="number"] { width: 58px !important; height: 30px !important;
+                                           padding: 2px 8px !important; font-size: 14px !important; }
+.ward-box .ward-make { flex: 0 0 auto !important; width: auto !important; height: 30px !important;
+                       padding: 0 14px !important; white-space: nowrap; }
+.ward-box, .ward-box > .styler { background: rgba(255, 255, 255, 0.9) !important; }
+.ward-box .ward-make { background: #fff !important; border: 1px solid #f97316 !important; color: #c2410c !important;
+                       font-weight: 600; }
+.ward-box .ward-make:hover { background: #fff7ed !important; }
+
+/* Dropdowns: the arrow sits on top of the text box, so leave room for it and end long text with "…". */
+.gradio-container input[role="combobox"] { padding-right: 26px !important; overflow: hidden !important;
+                                           white-space: nowrap !important; text-overflow: ellipsis !important; }
+/* Checkbox labels stay on one line; the box grows to fit them. */
+.gradio-container .checkbox-container .label-text { white-space: nowrap !important; }
+.gradio-container .block:has(> .checkbox-container) { min-width: fit-content !important; }
+
+/* Two-line summaries (ward, benchmark case): keep the lines close together. */
+.gradio-container .summary-md p { margin: 0 !important; line-height: 1.55 !important; }
+.gradio-container .summary-md p + p { margin-top: 4px !important; }
+
+/* Page title: the same white card as the panels below (full width), set apart by size and the
+   orange accent used on buttons. Text lives in demo/app.py TITLE / SUBTITLE / BADGE. */
+.gradio-container .block.demo-head { background: transparent !important; border: 0 !important;
+                                     box-shadow: none !important; padding: 0 !important; }
+.gradio-container .block.demo-head .html-container { padding: 0 !important; }
+.gradio-container .demo-title {
+  background: rgba(255, 255, 255, 0.9); border-radius: 12px; padding: 16px 20px 14px;
+  border: 1px solid #e4e4e7; }
+.gradio-container .demo-title h1 {
+  margin: 0 !important; padding: 0 !important; color: #c2410c !important; font-size: 28px !important;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif !important;
+  font-weight: 800 !important; letter-spacing: -0.5px; line-height: 1.25 !important; }
+.gradio-container .demo-title .badge {
+  display: inline-block; margin-left: 12px; padding: 1px 10px; border-radius: 999px; vertical-align: middle;
+  font-size: 12px; font-weight: 700; letter-spacing: 0; color: #c2410c; background: #fff;
+  border: 1px solid #f97316; position: relative; top: -3px; }
+.gradio-container .demo-title .sub {
+  margin-top: 4px; color: #808080; font-size: 17px; font-weight: 700; }
+.gradio-container .demo-title .sub .x-red { color: #c00000; }
+.gradio-container .demo-title .sub .x-green { color: #1e6b22; }
+
+/* The page font is loaded only at 400 and 600, so bolder text was faked by smearing the Latin letters
+   while Korean used the system font's real bold. Use real faces only. */
+.gradio-container { font-synthesis-weight: none; }
+/* Bold text (title card, **bold** in summaries and tables) in the Korean system font, which has a real bold
+   for Korean, digits and Latin alike, so a word like "간호사 10명" is bold all the way through. */
+.gradio-container .demo-title, .gradio-container .demo-title *,
+.gradio-container .prose :is(strong, b, th, h1, h2, h3) {
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif !important; }
+.gradio-container .prose :is(strong, b) { font-weight: 700 !important; }
