@@ -133,6 +133,39 @@ def plot_rag_retrieval(df_a: pd.DataFrame, out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_rag_policy_filtering(df_v4: pd.DataFrame, out_path: Path) -> None:
+    sub = df_v4[df_v4["track"] == "policy"].copy()
+    if sub.empty:
+        return
+    conds = ["unfiltered", "hospital_rule_only", "scoped"]
+    sub = sub[sub["condition"].isin(conds)]
+    if sub.empty:
+        return
+
+    ks = sorted(sub["k"].unique())
+    x = range(len(ks))
+    w = 0.25
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for idx, cond in enumerate(conds):
+        g = sub[sub["condition"] == cond].set_index("k").reindex(ks)
+        offset = (idx - 1) * w
+        axes[0].bar([i + offset for i in x], g["recall"].fillna(0) * 100.0, width=w, label=cond)
+        axes[1].bar([i + offset for i in x], g["inadmissible"].fillna(0) * 100.0, width=w, label=cond)
+
+    for ax in axes:
+        ax.set_xticks(list(x))
+        ax.set_xticklabels([f"k={k}" for k in ks])
+        ax.set_ylim(0, 110)
+        ax.legend()
+    axes[0].set_ylabel("Policy Recall (%)")
+    axes[0].set_title("Hospital Policy Retrieval Recall")
+    axes[1].set_ylabel("Inadmissible Contamination (%)")
+    axes[1].set_title("Ineligible / Expired Policy Contamination (Lower is Better)")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
 def build_unified_report() -> Path:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     sections = ["# soospick Unified 3-Axis Benchmark Report\n"]
@@ -165,6 +198,10 @@ def build_unified_report() -> Path:
         sections.append("\n## Axis 3: RAG Retrieval & E2E Grounding\n")
         sections.append((RESULTS_DIR / "rag_summary.md").read_text(encoding="utf-8"))
         sections.append("\n![RAG Retrieval](figures/rag_retrieval.png)\n")
+        df_rag_v4 = _read_csv_if_exists("rag_v4_policy.csv")
+        if df_rag_v4 is not None and not df_rag_v4.empty:
+            plot_rag_policy_filtering(df_rag_v4, FIGURES_DIR / "rag_policy_filtering.png")
+            sections.append("![RAG Policy Filtering](figures/rag_policy_filtering.png)\n")
 
     fail_p = RESULTS_DIR / "failure_analysis.md"
     if fail_p.exists():

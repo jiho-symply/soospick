@@ -16,6 +16,7 @@ import numpy as np
 
 from data import normalize_requests, resolve_requests, validate_roster
 from data.instances import days_between
+from data.modeling import evaluate_modeling_answer
 from data.validation import roster_index
 
 
@@ -201,9 +202,10 @@ def evaluate_roster(
     previous_roster: Optional[list[dict[str, Any]]] = None,
     as_of: Optional[str] = None,
     expected_requests: Optional[list[dict[str, Any]]] = None,
+    gold_answer: Optional[dict[str, Any]] = None,
     oracle_obj: Optional[float] = None,
 ) -> dict[str, Any]:
-    """Evaluate a roster for hard validity, INRC-II soft objective (S1-S7), perturbation, and fairness."""
+    """Evaluate a roster for hard validity, INRC-II soft objective (S1-S7), gold modeling cross-check, perturbation, and fairness."""
     if roster is None:
         return {
             "valid": False,
@@ -212,6 +214,10 @@ def evaluate_roster(
             "soft_total": None,
             "changes_from_base": None,
             "optimality_gap_pct": None,
+            "gold_valid": False,
+            "gold_objective": None,
+            "gold_cost_by_component": None,
+            "evaluator_matches_gold": None,
         }
 
     hard_report = validate_roster(
@@ -230,6 +236,10 @@ def evaluate_roster(
             "soft_total": None,
             "changes_from_base": None,
             "optimality_gap_pct": None,
+            "gold_valid": False,
+            "gold_objective": None,
+            "gold_cost_by_component": None,
+            "evaluator_matches_gold": None,
         }
 
     active = _resolve_active(instance, expected_requests)
@@ -243,9 +253,32 @@ def evaluate_roster(
                 1 for k, v in assignments.items() if prev_idx.get(k) != v
             )
 
+    gold_valid: Optional[bool] = None
+    gold_objective: Optional[int] = None
+    gold_cost_by_component: Optional[dict[str, int]] = None
+    evaluator_matches_gold: Optional[bool] = None
+
+    if gold_answer is not None:
+        try:
+            gold_res = evaluate_modeling_answer(gold_answer, roster)
+            gold_valid = bool(gold_res["valid"])
+            gold_objective = int(gold_res["objective"])
+            gold_cost_by_component = gold_res["cost_by_component"]
+            if hard_report["valid"] and gold_valid:
+                change_cost = 5 * (changes_from_base or 0) if previous_roster is not None else 0
+                evaluator_matches_gold = (soft["soft_total"] + change_cost) == gold_objective
+            else:
+                evaluator_matches_gold = hard_report["valid"] == gold_valid
+        except ValueError:
+            gold_valid = False
+            gold_objective = None
+            gold_cost_by_component = None
+            evaluator_matches_gold = False
+
     gap_pct: Optional[float] = None
-    if hard_report["valid"] and oracle_obj is not None and oracle_obj > 0:
-        gap_pct = round((soft["soft_total"] - oracle_obj) / oracle_obj * 100.0, 2)
+    compare_obj = gold_objective if (gold_answer is not None and gold_objective is not None) else soft["soft_total"]
+    if hard_report["valid"] and oracle_obj is not None and oracle_obj > 0 and compare_obj is not None:
+        gap_pct = round((compare_obj - oracle_obj) / oracle_obj * 100.0, 2)
 
     return {
         "valid": bool(hard_report["valid"]),
@@ -254,6 +287,10 @@ def evaluate_roster(
         **soft,
         "changes_from_base": changes_from_base,
         "optimality_gap_pct": gap_pct,
+        "gold_valid": gold_valid,
+        "gold_objective": gold_objective,
+        "gold_cost_by_component": gold_cost_by_component,
+        "evaluator_matches_gold": evaluator_matches_gold,
     }
 
 

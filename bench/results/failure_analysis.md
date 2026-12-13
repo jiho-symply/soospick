@@ -1,10 +1,10 @@
 # Schedule Benchmark Failure Analysis
 
-| Runner        |   S1 Invalid |   S2 Normal Invalid |   Infeasible Missed |   NL Parse < 1.0 |   Timeouts/Errors |
-|:--------------|-------------:|--------------------:|--------------------:|-----------------:|------------------:|
-| oracle        |            0 |                   0 |                   0 |                0 |                 0 |
-| agent_offline |            0 |                   0 |                   0 |                0 |                 0 |
-| greedy        |            4 |                   3 |                   1 |                8 |                 0 |
+| Runner        |   S1 Invalid |   S2 Normal Invalid |   Infeasible Missed |   NL Parse < 1.0 |   Gold Mismatch |   Timeouts/Errors |
+|:--------------|-------------:|--------------------:|--------------------:|-----------------:|----------------:|------------------:|
+| oracle        |            0 |                   0 |                   0 |                0 |               0 |                 0 |
+| agent_offline |            0 |                   0 |                   0 |                0 |               0 |                 0 |
+| greedy        |            4 |                   3 |                   1 |                8 |               0 |                 0 |
 
 
 ## Sample Failure Details

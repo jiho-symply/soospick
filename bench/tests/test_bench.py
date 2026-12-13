@@ -7,10 +7,11 @@ import unittest
 
 from bench.baselines import run_greedy
 from bench.evaluator import evaluate_parsed_requests, evaluate_roster
-from bench.nl4opt_bench import score_extraction_prf1, score_model_spec
-from bench.oracle_cpsat import solve_inrc2_oracle
-from bench.rag_bench import score_agent_grounding
+from bench.nl4opt_bench import score_extraction_prf1, score_field_accuracy, score_model_spec
+from bench.oracle_cpsat import solve_gold_answer, solve_inrc2_oracle
+from bench.rag_bench import run_level_c_v4_policies, score_agent_grounding
 from data import generate_scenario, get_observation, load_expectations, load_instance
+from data.modeling import build_modeling_answer
 
 
 class BenchUnitTests(unittest.TestCase):
@@ -44,12 +45,16 @@ class BenchUnitTests(unittest.TestCase):
         self.assertIn(self.oracle_s1.status, {"optimal", "feasible"})
         self.assertIsNotNone(self.oracle_s1.roster)
 
+        gold_ans1 = build_modeling_answer("inrc2_30n_28d")
         ev = evaluate_roster(
             self.oracle_s1.roster,
             self.instance,
             expected_requests=self.gold_sick["initial_requests"],
+            gold_answer=gold_ans1,
         )
         self.assertTrue(ev["valid"])
+        self.assertTrue(ev["gold_valid"])
+        self.assertTrue(ev["evaluator_matches_gold"])
         self.assertEqual(ev["hard_error_count"], 0)
         self.assertLess(ev["soft_total"], 5000)
 
@@ -70,25 +75,26 @@ class BenchUnitTests(unittest.TestCase):
     def test_oracle_and_greedy_stage2_smoke(self) -> None:
         ev_date = self.case_sick["events"][0]["announced_on"]
         obs2 = get_observation(self.case_sick, ev_date, self.oracle_s1.roster)
-        expected_so_far = list(self.gold_sick["initial_requests"]) + list(
-            self.gold_sick["events"][self.case_sick["events"][0]["event_id"]]["requests"]
-        )
-        oracle_s2 = solve_inrc2_oracle(
-            obs2["instance"],
-            requests=expected_so_far,
+        event_only = list(self.gold_sick["events"][self.case_sick["events"][0]["event_id"]]["requests"])
+        expected_so_far = list(self.gold_sick["initial_requests"]) + event_only
+        gold_ans2 = build_modeling_answer(
+            "inrc2_30n_28d",
+            additional_requests=event_only,
             previous_roster=self.oracle_s1.roster,
             as_of=ev_date,
-            solver_name="cpsat",
-            time_limit_sec=15.0,
         )
+        oracle_s2 = solve_gold_answer(gold_ans2, solver_name="cpsat", time_limit_sec=15.0)
         ev2 = evaluate_roster(
             oracle_s2.roster,
             self.instance,
             previous_roster=self.oracle_s1.roster,
             as_of=ev_date,
             expected_requests=expected_so_far,
+            gold_answer=gold_ans2,
         )
         self.assertTrue(ev2["valid"])
+        self.assertTrue(ev2["gold_valid"])
+        self.assertTrue(ev2["evaluator_matches_gold"])
         self.assertGreaterEqual(ev2["changes_from_base"], 0)
 
         greedy_s1 = run_greedy(self.obs1)
@@ -125,6 +131,13 @@ class BenchUnitTests(unittest.TestCase):
         ]
         prf = score_extraction_prf1(copy.deepcopy(gold), gold)
         self.assertEqual(prf["f1"], 1.0)
+        f_exact = score_field_accuracy(copy.deepcopy(gold), gold)
+        self.assertEqual(f_exact, {"kind_acc": 1.0, "dates_acc": 1.0, "shifts_acc": 1.0, "strength_acc": 1.0})
+        wrong_shift = copy.deepcopy(gold)
+        wrong_shift[0]["shifts"] = ["Day"]
+        f_wrong = score_field_accuracy(wrong_shift, gold)
+        self.assertEqual(f_wrong["dates_acc"], 1.0)
+        self.assertEqual(f_wrong["shifts_acc"], 0.0)
 
         spec = {
             "problem": "rerostering",
@@ -171,6 +184,17 @@ class BenchUnitTests(unittest.TestCase):
         self.assertEqual(g["core_rule_coverage"], 1.0)
         self.assertEqual(g["citation_faithfulness"], 0.5)
         self.assertEqual(g["citation_hallucination_rate"], 0.5)
+
+    def test_rag_level_c_v4_policies(self) -> None:
+        df_v4, df_cov = run_level_c_v4_policies()
+        self.assertFalse(df_v4.empty)
+        scoped_k1 = df_v4[(df_v4["track"] == "policy") & (df_v4["condition"] == "scoped") & (df_v4["k"] == 1)]
+        self.assertFalse(scoped_k1.empty)
+        self.assertEqual(float(scoped_k1.iloc[0]["inadmissible"]), 0.0)
+        self.assertEqual(len(df_cov), 4)
+        statuses = [str(s).lower() for s in df_cov["solver_status"]]
+        self.assertIn("infeasible", statuses)
+        self.assertIn("feasible", statuses)
 
 
 if __name__ == "__main__":

@@ -95,5 +95,5 @@ res2 = run_agent(obs2)
 
 ```bash
 # 30명 병동, seed=42 기준 Oracle vs Agent 빠른 비교
-python -m bench.run_bench --runners oracle agent --instances inrc2_30n_28d --seeds 42 --time-limit 15
+python -m bench.run_bench --runners oracle agent --instances inrc2_30n_28d --seeds 42 --time-limit 60
 ```

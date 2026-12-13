@@ -9,7 +9,7 @@
 2. **축 2. NL4OPT 스타일 모델 설계 벤치마크 (`nl4opt_bench.py`, `nl4opt_cases.json`)**
    - 자연어 → 구조화 요청 추출(`Precision / Recall / F1`) + `ModelSpec` 선언 정확도(`Declaration Accuracy`, `change_cap`, `fairness`, 가중치 변경) + 원문 Quote Grounding율 + 모호/잘못된 입력 가드레일 점검
 3. **축 3. RAG 검색·근거 활용 벤치마크 (`rag_bench.py`)**
-   - Level A (Standalone 검색: `Hit@k`, `EvidenceRecall@k`, `MRR`) + Level B (End-to-End 에이전트의 시나리오별 핵심 Chunk 도달률 & `ModelSpec.evidence` 인용 충실도/환각률)
+   - Level A (Standalone v3 검색: `Hit@k`, `EvidenceRecall@k`, `MRR`) + Level B (End-to-End 에이전트의 시나리오별 핵심 Chunk 도달률 & `ModelSpec.evidence` 인용 충실도/환각률) + Level C (v4 자연어·한시 병원 내규 필터링 및 스케줄 영향 재현)
 
 ## 구성
 
@@ -39,10 +39,10 @@ bench/
 python -m unittest discover -s bench/tests -v
 
 # 1. 솔버 백엔드 비교 (CP-SAT vs Gurobi)
-python -m bench.solver_bench --time-limit 15 --save-results
+python -m bench.solver_bench --time-limit 60 --save-results
 
 # 2. 축 1: 스케줄 벤치마크 (Oracle vs 오프라인 에이전트 vs Greedy)
-python -m bench.run_bench --runners oracle agent_offline greedy --instances inrc2_30n_28d --seeds 42 --time-limit 15 --save-results
+python -m bench.run_bench --runners oracle agent_offline greedy --instances inrc2_30n_28d --seeds 42 --time-limit 60 --save-results
 
 # 3. 축 2: NL4OPT 모델 설계 벤치마크
 python -m bench.nl4opt_bench --mode offline --save-results
@@ -57,7 +57,7 @@ python -m bench.plot_results
 ### 실제 LLM 본실험 (`.env`에 `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` 설정 후)
 
 ```powershell
-python -m bench.run_bench --runners oracle agent agent_no_rag agent_no_retry llm_only greedy --instances inrc2_30n_28d inrc2_40n_28d inrc2_50n_28d --seeds 42 --time-limit 15 --save-results
+python -m bench.run_bench --runners oracle agent agent_no_rag agent_no_retry llm_only greedy --instances inrc2_30n_28d inrc2_40n_28d inrc2_50n_28d --seeds 42 --time-limit 60 --save-results
 python -m bench.nl4opt_bench --mode live --save-results
 python -m bench.rag_bench --mode live --save-results
 python -m bench.plot_results

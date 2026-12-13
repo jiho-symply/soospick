@@ -1,0 +1,5 @@
+﻿case,observed_on,applied_minimum,solver_status,roster_valid
+before_notice_with_absence,2027-02-17,1,feasible,True
+after_notice_with_absence,2027-02-18,2,infeasible,
+after_notice_both_available,2027-02-18,2,feasible,True
+before_during_after,2027-02-19,1->2->2->1,feasible,True

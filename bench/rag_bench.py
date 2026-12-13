@@ -12,7 +12,10 @@ import pandas as pd
 
 from bench.oracle_cpsat import solve_inrc2_oracle
 from data import generate_scenario, get_observation, load_expectations, load_instance
+from rag.evaluate_policy_coverage import run as run_policy_coverage
+from rag.evaluate_v4 import read_cases as read_v4_cases, retrieval_rows as v4_retrieval_rows, summarize as summarize_v4
 from rag.evaluate_v3 import evaluate_setting, load_questions, summarize
+from rag.policies import PolicyIndex
 from rag.retriever import DEFAULT_MODEL, _default_index, get_core_rules
 
 BENCH_DIR = Path(__file__).resolve().parent
@@ -101,7 +104,7 @@ def run_level_a_standalone(
 def run_level_b_e2e(
     *,
     mode: str = "offline",
-    time_limit_sec: float = 15.0,
+    time_limit_sec: float = 60.0,
 ) -> pd.DataFrame:
     """Level B: End-to-End Agent scenario context recall & citation faithfulness."""
     from agent.llm import set_llm
@@ -158,16 +161,75 @@ def run_level_b_e2e(
     return pd.DataFrame(rows)
 
 
-def build_rag_markdown(df_a: pd.DataFrame, df_b: pd.DataFrame) -> str:
+def build_rag_markdown(
+    df_a: pd.DataFrame,
+    df_b: pd.DataFrame,
+    df_v4: pd.DataFrame | None = None,
+    df_cov: pd.DataFrame | None = None,
+) -> str:
     lines = [
         "# Axis 3: RAG Retrieval & End-to-End Grounding Benchmark\n",
         "## Level A: Standalone Retrieval & Context (`rag/evaluation_queries_v3.json`)\n",
         df_a.to_markdown(index=False),
         "\n\n## Level B: End-to-End Agent RAG Grounding (`inrc2_30n_28d`, seed=42)\n",
         df_b.to_markdown(index=False),
-        "",
     ]
+    if df_v4 is not None and not df_v4.empty:
+        lines.append("\n\n## Level C1: RAG v4 Natural-Language & Scoped Hospital Policy Retrieval (`rag/evaluation_queries_v4.json`)\n")
+        lines.append(df_v4.to_markdown(index=False))
+    if df_cov is not None and not df_cov.empty:
+        lines.append("\n\n## Level C2: Temporary Hospital Policy Schedule Impact Replay (`rag/evaluate_policy_coverage.py`)\n")
+        lines.append(df_cov.to_markdown(index=False))
+    lines.append("")
     return "\n".join(lines)
+
+
+def run_level_c_v4_policies() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Level C: v4 natural-language + scoped hospital policy retrieval and schedule impact."""
+    p_idx = PolicyIndex()
+    v4_cases = read_v4_cases()
+    raw_rows = list(v4_retrieval_rows(v4_cases, p_idx))
+    v4_summary = summarize_v4(raw_rows)
+
+    v4_rows: list[dict[str, Any]] = []
+    for grp in sorted(v4_summary, key=lambda g: (g["track"], g["condition"], g["k"])):
+        m = grp["metrics"]
+        v4_rows.append(
+            {
+                "track": grp["track"],
+                "condition": grp["condition"],
+                "k": grp["k"],
+                "cases": grp["cases"],
+                "recall": round(m["recall"]["mean"], 4) if "recall" in m else None,
+                "all_evidence": round(m["all_evidence"]["mean"], 4) if "all_evidence" in m else None,
+                "inadmissible": round(m["inadmissible"]["mean"], 4) if "inadmissible" in m else None,
+                "abstention_no_ev": round(m["abstention_when_no_evidence"]["mean"], 4)
+                if "abstention_when_no_evidence" in m
+                else None,
+                "context_chars": round(m["context_chars"]["mean"], 1) if "context_chars" in m else None,
+            }
+        )
+    df_v4 = pd.DataFrame(v4_rows)
+
+    cov_rows: list[dict[str, Any]] = []
+    try:
+        cov_res = run_policy_coverage()
+        for arm in cov_res.get("cases", []):
+            mins = [row["minimum"] for row in arm.get("evidence", [])]
+            vr = arm.get("verified_roster")
+            cov_rows.append(
+                {
+                    "case": arm["case"],
+                    "observed_on": arm["observed_on"],
+                    "applied_minimum": "->".join(str(x) for x in mins),
+                    "solver_status": arm["solver_status"],
+                    "roster_valid": bool(vr["valid"]) if isinstance(vr, dict) else None,
+                }
+            )
+    except ImportError:
+        pass
+    df_cov = pd.DataFrame(cov_rows)
+    return df_v4, df_cov
 
 
 def run_rag_benchmark(
@@ -175,13 +237,14 @@ def run_rag_benchmark(
     mode: str = "offline",
     methods: list[str] | None = None,
     k_values: list[int] | None = None,
-    time_limit_sec: float = 15.0,
+    time_limit_sec: float = 60.0,
     save_results: bool = False,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     methods = methods or ["sparse"]
     k_values = k_values or [1, 3, 5, 10]
     df_a = run_level_a_standalone(methods, k_values)
     df_b = run_level_b_e2e(mode=mode, time_limit_sec=time_limit_sec)
+    df_v4, df_cov = run_level_c_v4_policies()
 
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -190,6 +253,8 @@ def run_rag_benchmark(
             {
                 "level_a": df_a.to_dict(orient="records"),
                 "level_b": df_b.to_dict(orient="records"),
+                "level_c_v4": df_v4.to_dict(orient="records"),
+                "level_c_coverage": df_cov.to_dict(orient="records"),
             },
             indent=2,
             ensure_ascii=False,
@@ -200,10 +265,12 @@ def run_rag_benchmark(
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
         df_a.to_csv(RESULTS_DIR / "rag_standalone.csv", index=False, encoding="utf-8-sig")
         df_b.to_csv(RESULTS_DIR / "rag_e2e.csv", index=False, encoding="utf-8-sig")
+        df_v4.to_csv(RESULTS_DIR / "rag_v4_policy.csv", index=False, encoding="utf-8-sig")
+        df_cov.to_csv(RESULTS_DIR / "rag_policy_coverage.csv", index=False, encoding="utf-8-sig")
         (RESULTS_DIR / "rag_summary.md").write_text(
-            build_rag_markdown(df_a, df_b), encoding="utf-8"
+            build_rag_markdown(df_a, df_b, df_v4, df_cov), encoding="utf-8"
         )
-    return df_a, df_b
+    return df_a, df_b, df_v4, df_cov
 
 
 def main() -> None:
@@ -211,18 +278,18 @@ def main() -> None:
     parser.add_argument("--mode", default="offline", choices=["offline", "live"])
     parser.add_argument("--methods", nargs="+", default=["sparse"], choices=["sparse", "dense", "hybrid"])
     parser.add_argument("--k-values", nargs="+", type=int, default=[1, 3, 5, 10])
-    parser.add_argument("--time-limit", type=float, default=15.0)
+    parser.add_argument("--time-limit", type=float, default=60.0)
     parser.add_argument("--save-results", action="store_true")
     args = parser.parse_args()
 
-    df_a, df_b = run_rag_benchmark(
+    df_a, df_b, df_v4, df_cov = run_rag_benchmark(
         mode=args.mode,
         methods=args.methods,
         k_values=args.k_values,
         time_limit_sec=args.time_limit,
         save_results=args.save_results,
     )
-    print(build_rag_markdown(df_a, df_b))
+    print(build_rag_markdown(df_a, df_b, df_v4, df_cov))
 
 
 if __name__ == "__main__":

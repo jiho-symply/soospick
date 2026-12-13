@@ -1,5 +1,5 @@
 ﻿scenario,mode,agent_status,gold_chunks,gold_hits,retrieved_count,scenario_context_recall,core_rule_coverage,cited_count,citation_faithfulness,citation_hallucination_rate
-single_sick,offline,feasible,NRRP-01|NRRP-07,NRRP-01,19,0.5,1.0,0,1.0,0.0
-advance_notice,offline,feasible,NRRP-02|NRRP-09,NRRP-02|NRRP-09,20,1.0,1.0,0,1.0,0.0
-compound_disruption,offline,feasible,NRRP-04|NRRP-10|REQ-06,REQ-06,22,0.3333,1.0,0,1.0,0.0
-infeasible_shortage,offline,infeasible,NRRP-06|NRRP-11,NRRP-06,19,0.5,1.0,0,1.0,0.0
+single_sick,offline,feasible,NRRP-01|NRRP-07,NRRP-01|NRRP-07,23,1.0,1.0,0,1.0,0.0
+advance_notice,offline,feasible,NRRP-02|NRRP-09,NRRP-02,24,0.5,1.0,0,1.0,0.0
+compound_disruption,offline,feasible,NRRP-04|NRRP-10|REQ-06,NRRP-04|REQ-06,25,0.6667,1.0,0,1.0,0.0
+infeasible_shortage,offline,infeasible,NRRP-06|NRRP-11,NRRP-06|NRRP-11,28,1.0,1.0,0,1.0,0.0

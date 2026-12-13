@@ -76,6 +76,57 @@ def score_extraction_prf1(
     }
 
 
+def score_field_accuracy(
+    predicted: Optional[list[dict[str, Any]]],
+    gold: list[dict[str, Any]],
+) -> dict[str, Optional[float]]:
+    """Compute per-field extraction accuracy across non-planning_instruction requests."""
+    gold_items = [r for r in gold if r.get("kind") != "planning_instruction"]
+    if not gold_items:
+        return {"kind_acc": None, "dates_acc": None, "shifts_acc": None, "strength_acc": None}
+
+    pred_items = [
+        r for r in (predicted or [])
+        if isinstance(r, dict) and r.get("kind") != "planning_instruction"
+    ]
+    pred_by_id = {r["request_id"]: r for r in pred_items if r.get("request_id")}
+
+    kind_hits, dates_hits, shifts_hits, strength_hits = [], [], [], []
+    for idx, g in enumerate(gold_items):
+        rid = g.get("request_id")
+        p = pred_by_id.get(rid)
+        if p is None and len(gold_items) == 1 and len(pred_items) == 1:
+            p = pred_items[0]
+
+        if p is None:
+            kind_hits.append(0.0)
+            if "dates" in g:
+                dates_hits.append(0.0)
+            if "shifts" in g:
+                shifts_hits.append(0.0)
+            if "strength" in g:
+                strength_hits.append(0.0)
+            continue
+
+        kind_hits.append(1.0 if p.get("kind") == g.get("kind") else 0.0)
+        if "dates" in g:
+            dates_hits.append(1.0 if sorted(p.get("dates") or []) == sorted(g.get("dates") or []) else 0.0)
+        if "shifts" in g:
+            shifts_hits.append(1.0 if sorted(p.get("shifts") or []) == sorted(g.get("shifts") or []) else 0.0)
+        if "strength" in g:
+            strength_hits.append(1.0 if p.get("strength") == g.get("strength") else 0.0)
+
+    def _avg(xs: list[float]) -> Optional[float]:
+        return round(sum(xs) / len(xs), 4) if xs else None
+
+    return {
+        "kind_acc": _avg(kind_hits),
+        "dates_acc": _avg(dates_hits),
+        "shifts_acc": _avg(shifts_hits),
+        "strength_acc": _avg(strength_hits),
+    }
+
+
 def score_model_spec(
     spec: Optional[dict[str, Any]],
     expected_spec: Optional[dict[str, Any]],
@@ -187,7 +238,7 @@ def run_nl4opt_benchmark(
     *,
     mode: str = "offline",
     use_rag: bool = True,
-    time_limit_sec: float = 15.0,
+    time_limit_sec: float = 60.0,
     save_results: bool = False,
 ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
     from agent.llm import set_llm
@@ -230,8 +281,10 @@ def run_nl4opt_benchmark(
             pred_reqs = out.get("records")
             if c["category"] == "guardrail":
                 ext = {"precision": None, "recall": None, "f1": None}
+                f_acc = {"kind_acc": None, "dates_acc": None, "shifts_acc": None, "strength_acc": None}
             else:
                 ext = score_extraction_prf1(pred_reqs, gold_reqs)
+                f_acc = score_field_accuracy(pred_reqs, gold_reqs)
 
             # Evaluate Task 2: ModelSpec declaration & grounding
             spec_scores = score_model_spec(
@@ -273,6 +326,10 @@ def run_nl4opt_benchmark(
                     "req_precision": ext["precision"],
                     "req_recall": ext["recall"],
                     "req_f1": ext["f1"],
+                    "kind_acc": f_acc["kind_acc"],
+                    "dates_acc": f_acc["dates_acc"],
+                    "shifts_acc": f_acc["shifts_acc"],
+                    "strength_acc": f_acc["strength_acc"],
                     "problem_acc": spec_scores["problem_acc"],
                     "declaration_acc": spec_scores["declaration_acc"],
                     "quote_grounding": spec_scores["quote_grounding_rate"],
@@ -310,6 +367,9 @@ def build_nl4opt_markdown(df: pd.DataFrame) -> str:
                 "Category": cat,
                 "Cases": len(grp),
                 "Req F1": f"{grp['req_f1'].dropna().mean():.3f}" if grp["req_f1"].notna().any() else "-",
+                "Dates Acc": f"{grp['dates_acc'].dropna().mean():.3f}" if grp["dates_acc"].notna().any() else "-",
+                "Shifts Acc": f"{grp['shifts_acc'].dropna().mean():.3f}" if grp["shifts_acc"].notna().any() else "-",
+                "Strength Acc": f"{grp['strength_acc'].dropna().mean():.3f}" if grp["strength_acc"].notna().any() else "-",
                 "Problem Acc": f"{grp['problem_acc'].dropna().mean():.3f}" if grp["problem_acc"].notna().any() else "-",
                 "Declaration Acc": f"{grp['declaration_acc'].dropna().mean():.3f}" if grp["declaration_acc"].notna().any() else "-",
                 "Quote Grounding": f"{grp['quote_grounding'].dropna().mean():.3f}" if grp["quote_grounding"].notna().any() else "-",
@@ -328,7 +388,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run NL4OPT-style formulation benchmark.")
     parser.add_argument("--mode", default="offline", choices=["offline", "live"])
     parser.add_argument("--use-rag", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--time-limit", type=float, default=15.0)
+    parser.add_argument("--time-limit", type=float, default=60.0)
     parser.add_argument("--save-results", action="store_true")
     args = parser.parse_args()
 

@@ -1,0 +1,13 @@
+﻿track,condition,k,cases,recall,all_evidence,inadmissible,abstention_no_ev,context_chars
+policy,hospital_rule_only,1,10,0.5,0.5,0.5,0.5,
+policy,hospital_rule_only,3,10,1.0,1.0,0.8,0.5,
+policy,hospital_rule_only,5,10,1.0,1.0,0.8,0.5,
+policy,scoped,1,24,1.0,1.0,0.0,1.0,
+policy,scoped,3,24,1.0,1.0,0.0,1.0,
+policy,scoped,5,24,1.0,1.0,0.0,1.0,
+policy,unfiltered,1,24,0.1667,0.1667,0.875,0.0,
+policy,unfiltered,3,24,0.7222,0.7222,1.0,0.0,
+policy,unfiltered,5,24,1.0,1.0,1.0,0.0,
+request,agent_interpret,3,16,0.6875,0.4375,,,1943.8
+request,interpret_top_k,5,16,0.9688,0.9375,,,2943.7
+request,interpret_top_k,8,16,1.0,1.0,,,3712.1

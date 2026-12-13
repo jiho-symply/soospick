@@ -27,7 +27,7 @@ DEFAULT_SOLVERS = ["cpsat", "gurobi"]
 def run_solver_benchmark(
     instances: list[str],
     solvers: list[str],
-    time_limit_sec: float = 15.0,
+    time_limit_sec: float = 60.0,
     save_results: bool = False,
 ) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
@@ -104,7 +104,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compare solver backends on INRC-II Stage 1.")
     parser.add_argument("--instances", nargs="+", default=DEFAULT_INSTANCES)
     parser.add_argument("--solvers", nargs="+", default=DEFAULT_SOLVERS)
-    parser.add_argument("--time-limit", type=float, default=15.0)
+    parser.add_argument("--time-limit", type=float, default=60.0)
     parser.add_argument("--save-results", action="store_true")
     args = parser.parse_args()
 
