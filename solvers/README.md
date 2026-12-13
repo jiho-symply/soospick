@@ -22,7 +22,9 @@ r.status, r.objective, r.values, r.slack
 
 ## 라이선스
 
-- `gurobipy` 버전은 **설치된 라이선스 버전과 맞아야** 합니다. 예: 라이선스가 13이면 `pip install "gurobipy>=13,<14"`.
+- 솔버 라이선스는 없어도 됩니다. 기본 솔버 CP-SAT(OR-Tools)는 라이선스가 필요 없고, 에이전트·데모·시험은 이것만으로 돌아갑니다.
+- Gurobi나 CPLEX가 없거나 라이선스 버전이 맞지 않으면, 에이전트는 CP-SAT로 바꿔 다시 풉니다.
+- Gurobi를 직접 쓰려면(벤치마크 Oracle 포함) `gurobipy` 버전이 라이선스 버전과 같아야 합니다. 예: 라이선스가 13이면 `pip install "gurobipy>=13,<14"`.
 - pip로만 설치한 `cplex`는 체험판이라 변수·제약 1000개 제한이 있습니다. INRC-II 병동 모델은 변수가 2만~3만5천 개라 체험판으로는 못 풉니다.
 - CPLEX Studio 정식판이 설치되어 있으면, 가상환경에서 아래 명령으로 정식판 엔진을 연결합니다(경로는 설치 위치에 맞게 바꿉니다).
   `docplex config --upgrade "C:\Program Files\IBM\ILOG\CPLEX_Studio222"`

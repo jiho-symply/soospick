@@ -17,7 +17,7 @@ langchain-google-genai   # 개발용 Gemma 4
 langchain-openai         # 평가용 GPT-6 Luna
 
 # --- 솔버 (solvers/, 에이전트 담당) ---
-gurobipy   # 설치된 라이선스 버전에 맞출 것 (solvers/README.md)
+gurobipy   # 선택: 라이선스가 없어도 에이전트는 CP-SAT로 동작 (solvers/README.md)
 cplex
 docplex
 ortools
