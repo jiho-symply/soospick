@@ -26,6 +26,7 @@ ortools
 # 아직 미정. 사용할 라이브러리를 정하면 여기에 추가
 
 # --- 벤치마크 (bench/, 벤치마크 담당) ---
+tabulate   # 결과표 출력 (pandas to_markdown)
 
 # --- 시연 (demo/, 에이전트 담당) ---
 gradio
