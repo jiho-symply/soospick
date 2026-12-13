@@ -166,6 +166,73 @@ def plot_rag_policy_filtering(df_v4: pd.DataFrame, out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_llm_comparison(df: pd.DataFrame, out_path: Path) -> None:
+    if df.empty or "llm_model" not in df.columns:
+        return
+    models = list(df["llm_model"].unique())
+    metrics = ["Extraction F1", "Formulation Decl", "Quote Grounding", "Exec Valid", "Guardrail OK"]
+    x = range(len(metrics))
+    w = 0.8 / max(1, len(models))
+
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    for idx, mname in enumerate(models):
+        g = df[df["llm_model"] == mname]
+        ext = g[g["category"] == "extraction"]
+        form = g[g["category"] == "formulation"]
+        nonguard = g[g["category"] != "guardrail"]
+        vals = [
+            float(ext["req_f1"].dropna().mean() * 100.0) if ext["req_f1"].notna().any() else 0.0,
+            float(form["declaration_acc"].dropna().mean() * 100.0) if form["declaration_acc"].notna().any() else 0.0,
+            float(nonguard["quote_grounding"].dropna().mean() * 100.0) if nonguard["quote_grounding"].notna().any() else 0.0,
+            float(g["exec_valid"].dropna().astype(bool).mean() * 100.0) if g["exec_valid"].notna().any() else 0.0,
+            float(g["guardrail_ok"].dropna().astype(bool).mean() * 100.0) if g["guardrail_ok"].notna().any() else 0.0,
+        ]
+        offset = (idx - (len(models) - 1) / 2) * w
+        ax.bar([i + offset for i in x], vals, width=w, label=mname)
+
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(metrics, rotation=10)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Score (%)")
+    ax.set_title("LLM Backend Comparison on NL4OPT Benchmark")
+    ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_scalability(df: pd.DataFrame, out_path: Path) -> None:
+    sub = df[(df["stage"] == "1_initial") & (df["valid"] == True)].copy()  # noqa: E712
+    if sub.empty:
+        return
+    instances = list(df["instance"].unique())
+    runners = [r for r in df["runner"].unique() if r in set(sub["runner"].unique())]
+    if not runners:
+        return
+
+    x = range(len(instances))
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for rname in runners:
+        g = sub[sub["runner"] == rname].groupby("instance", sort=False).mean(numeric_only=True).reindex(instances)
+        axes[0].plot(list(x), g["soft_total"], marker="o", label=rname)
+        if "night_spread" in g.columns and g["night_spread"].notna().any():
+            axes[1].plot(list(x), g["night_spread"], marker="s", label=rname)
+
+    for ax in axes:
+        ax.set_xticks(list(x))
+        ax.set_xticklabels(instances)
+        ax.grid(True, linestyle="--", alpha=0.4)
+        ax.legend()
+    axes[0].set_ylabel("Stage 1 Soft Penalty (Lower is Better)")
+    axes[0].set_title("Scalability: INRC-II Soft Penalty (30n-50n)")
+    axes[1].set_ylabel("Night Shift Spread Max-Min (Lower is Better)")
+    axes[1].set_title("Scalability: Night Shift Fairness (30n-50n)")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
 def build_unified_report() -> Path:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     sections = ["# soospick Unified 3-Axis Benchmark Report\n"]
@@ -191,6 +258,20 @@ def build_unified_report() -> Path:
     if df_nl is not None and not df_nl.empty:
         sections.append("\n## Axis 2: NL4OPT Formulation Benchmark\n")
         sections.append((RESULTS_DIR / "nl4opt_summary.md").read_text(encoding="utf-8"))
+
+    df_llm = _read_csv_if_exists("llm_comparison.csv")
+    if df_llm is not None and not df_llm.empty:
+        plot_llm_comparison(df_llm, FIGURES_DIR / "llm_comparison.png")
+        sections.append("\n## Axis 2 Extension: LLM Model Comparison\n")
+        sections.append((RESULTS_DIR / "llm_comparison.md").read_text(encoding="utf-8"))
+        sections.append("\n![LLM Model Comparison](figures/llm_comparison.png)\n")
+
+    df_scale = _read_csv_if_exists("scalability_summary.csv")
+    if df_scale is not None and not df_scale.empty:
+        plot_scalability(df_scale, FIGURES_DIR / "scalability.png")
+        sections.append("\n## Axis 1 Extension: Ward-Size Scalability (30n-50n)\n")
+        sections.append((RESULTS_DIR / "scalability_summary.md").read_text(encoding="utf-8"))
+        sections.append("\n![Ward-Size Scalability](figures/scalability.png)\n")
 
     df_rag_a = _read_csv_if_exists("rag_standalone.csv")
     if df_rag_a is not None and not df_rag_a.empty:

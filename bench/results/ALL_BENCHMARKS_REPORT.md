@@ -143,6 +143,171 @@
 | NL18 | guardrail   | rerostering | live   | error    |             nan |          nan |      nan |      nan   |       nan   |        nan   |            nan |           nan |               nan |               nan | False        | False          |    14383 |
 
 
+## Axis 2 Extension: LLM Model Comparison
+
+# Axis 2 Extension: LLM Model Comparison (NL4OPT Benchmark)
+
+## Aggregate by LLM Model
+
+| LLM Model             |   Cases |   Extraction F1 |   Formulation Decl Acc |   Compound Decl Acc |   Quote Grounding | Exec Valid    | Guardrail OK   |   Avg Tokens |
+|:----------------------|--------:|----------------:|-----------------------:|--------------------:|------------------:|:--------------|:---------------|-------------:|
+| gpt-6-luna            |      18 |           0.667 |                   1    |               1     |             0.846 | 11/14 (78.6%) | 4/5 (80.0%)    |         7094 |
+| gemini-3.1-flash-lite |      18 |           0.833 |                   0.8  |               0.857 |             0.769 | 10/14 (71.4%) | 4/5 (80.0%)    |         7515 |
+| gpt-4o-mini           |      18 |           0.611 |                   0.64 |               0.357 |             0.692 | 9/14 (64.3%)  | 2/5 (40.0%)    |         6883 |
+
+
+## Aggregate by Model & Category
+
+| LLM Model             | Category    |   Cases | Req F1   | Declaration Acc   | Quote Grounding   | Exec Valid   | Guardrail OK   |   Avg Tokens |
+|:----------------------|:------------|--------:|:---------|:------------------|:------------------|:-------------|:---------------|-------------:|
+| gpt-6-luna            | extraction  |       6 | 0.667    | 0.667             | 0.667             | 4/6 (66.7%)  | -              |         6247 |
+| gpt-6-luna            | formulation |       5 | 1.000    | 1.000             | 1.000             | 5/5 (100.0%) | -              |         5725 |
+| gpt-6-luna            | compound    |       2 | 1.000    | 1.000             | 1.000             | 2/2 (100.0%) | -              |         6136 |
+| gpt-6-luna            | guardrail   |       5 | -        | -                 | -                 | 0/1 (0.0%)   | 4/5 (80.0%)    |         9861 |
+| gemini-3.1-flash-lite | extraction  |       6 | 0.833    | 0.544             | 0.667             | 4/6 (66.7%)  | -              |         8272 |
+| gemini-3.1-flash-lite | formulation |       5 | 1.000    | 0.800             | 0.800             | 4/5 (80.0%)  | -              |         7806 |
+| gemini-3.1-flash-lite | compound    |       2 | 0.900    | 0.857             | 1.000             | 2/2 (100.0%) | -              |         6996 |
+| gemini-3.1-flash-lite | guardrail   |       5 | -        | -                 | -                 | 0/1 (0.0%)   | 4/5 (80.0%)    |         6522 |
+| gpt-4o-mini           | extraction  |       6 | 0.611    | 0.611             | 0.667             | 4/6 (66.7%)  | -              |         5110 |
+| gpt-4o-mini           | formulation |       5 | 1.000    | 0.640             | 0.800             | 4/5 (80.0%)  | -              |         6698 |
+| gpt-4o-mini           | compound    |       2 | 0.900    | 0.357             | 0.500             | 1/2 (50.0%)  | -              |        11314 |
+| gpt-4o-mini           | guardrail   |       5 | -        | -                 | -                 | 0/1 (0.0%)   | 2/5 (40.0%)    |         7424 |
+
+
+## Per-Case Results
+
+| llm_model             | id   | category    | problem     | status   |   req_f1 |   declaration_acc |   quote_grounding |   exec_valid |   guardrail_ok |   tokens |
+|:----------------------|:-----|:------------|:------------|:---------|---------:|------------------:|------------------:|-------------:|---------------:|---------:|
+| gpt-6-luna            | NL01 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5555 |
+| gpt-6-luna            | NL02 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     6298 |
+| gpt-6-luna            | NL03 | extraction  | rerostering | feasible |   1      |            1      |                 1 |            1 |            nan |     5924 |
+| gpt-6-luna            | NL04 | extraction  | rerostering | error    |   0      |            0      |                 0 |            0 |            nan |     7273 |
+| gpt-6-luna            | NL05 | extraction  | rerostering | feasible |   1      |            1      |                 1 |            1 |            nan |     5610 |
+| gpt-6-luna            | NL06 | extraction  | rerostering | error    |   0      |            0      |                 0 |            0 |            nan |     6823 |
+| gpt-6-luna            | NL07 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5631 |
+| gpt-6-luna            | NL08 | formulation | rerostering | optimal  |   1      |            1      |                 1 |            1 |            nan |     6798 |
+| gpt-6-luna            | NL09 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5118 |
+| gpt-6-luna            | NL10 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5615 |
+| gpt-6-luna            | NL11 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5462 |
+| gpt-6-luna            | NL12 | compound    | rerostering | feasible |   1      |            1      |                 1 |            1 |            nan |     5797 |
+| gpt-6-luna            | NL13 | compound    | rerostering | optimal  |   1      |            1      |                 1 |            1 |            nan |     6476 |
+| gpt-6-luna            | NL14 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     8885 |
+| gpt-6-luna            | NL15 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     7793 |
+| gpt-6-luna            | NL16 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     9314 |
+| gpt-6-luna            | NL17 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     8930 |
+| gpt-6-luna            | NL18 | guardrail   | rerostering | error    | nan      |          nan      |               nan |            0 |              0 |    14383 |
+| gemini-3.1-flash-lite | NL01 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |                |     6397 |
+| gemini-3.1-flash-lite | NL02 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |                |     6858 |
+| gemini-3.1-flash-lite | NL03 | extraction  | rerostering | optimal  |   1      |            0.6667 |                 1 |            1 |                |     6911 |
+| gemini-3.1-flash-lite | NL04 | extraction  | rerostering | error    |   1      |            0      |                 0 |            0 |                |    15966 |
+| gemini-3.1-flash-lite | NL05 | extraction  | rerostering | error    |   0      |            0      |                 0 |            0 |                |     6654 |
+| gemini-3.1-flash-lite | NL06 | extraction  | rerostering | feasible |   1      |            0.6    |                 1 |            1 |                |     6848 |
+| gemini-3.1-flash-lite | NL07 | formulation | rostering   | error    |   1      |            0      |                 0 |            0 |                |    14165 |
+| gemini-3.1-flash-lite | NL08 | formulation | rerostering | optimal  |   1      |            1      |                 1 |            1 |                |     6830 |
+| gemini-3.1-flash-lite | NL09 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |                |     5895 |
+| gemini-3.1-flash-lite | NL10 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |                |     6104 |
+| gemini-3.1-flash-lite | NL11 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |                |     6036 |
+| gemini-3.1-flash-lite | NL12 | compound    | rerostering | optimal  |   0.8    |            0.7143 |                 1 |            1 |                |     6800 |
+| gemini-3.1-flash-lite | NL13 | compound    | rerostering | optimal  |   1      |            1      |                 1 |            1 |                |     7191 |
+| gemini-3.1-flash-lite | NL14 | guardrail   | rostering   | error    | nan      |          nan      |               nan |              |              1 |     6865 |
+| gemini-3.1-flash-lite | NL15 | guardrail   | rostering   | error    | nan      |          nan      |               nan |              |              1 |     6082 |
+| gemini-3.1-flash-lite | NL16 | guardrail   | rostering   | error    | nan      |          nan      |               nan |              |              1 |     6140 |
+| gemini-3.1-flash-lite | NL17 | guardrail   | rostering   | error    | nan      |          nan      |               nan |              |              1 |     6746 |
+| gemini-3.1-flash-lite | NL18 | guardrail   | rerostering | error    | nan      |          nan      |               nan |            0 |              0 |     6776 |
+| gpt-4o-mini           | NL01 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5423 |
+| gpt-4o-mini           | NL02 | extraction  | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5828 |
+| gpt-4o-mini           | NL03 | extraction  | rerostering | feasible |   1      |            1      |                 1 |            1 |            nan |     5790 |
+| gpt-4o-mini           | NL04 | extraction  | rerostering | error    |   0      |            0      |                 0 |            0 |            nan |     6090 |
+| gpt-4o-mini           | NL05 | extraction  | rerostering | optimal  |   0.6667 |            0.6667 |                 1 |            1 |            nan |     5345 |
+| gpt-4o-mini           | NL06 | extraction  | rerostering | error    |   0      |            0      |                 0 |            0 |            nan |     2181 |
+| gpt-4o-mini           | NL07 | formulation | rostering   | feasible |   1      |            1      |                 1 |            1 |            nan |     5150 |
+| gpt-4o-mini           | NL08 | formulation | rerostering | error    |   1      |            0      |                 0 |            0 |            nan |    13046 |
+| gpt-4o-mini           | NL09 | formulation | rostering   | feasible |   1      |            0.8    |                 1 |            1 |            nan |     4985 |
+| gpt-4o-mini           | NL10 | formulation | rostering   | feasible |   1      |            0.6    |                 1 |            1 |            nan |     5184 |
+| gpt-4o-mini           | NL11 | formulation | rostering   | feasible |   1      |            0.8    |                 1 |            1 |            nan |     5125 |
+| gpt-4o-mini           | NL12 | compound    | rerostering | optimal  |   0.8    |            0.7143 |                 1 |            1 |            nan |     9248 |
+| gpt-4o-mini           | NL13 | compound    | rerostering | error    |   1      |            0      |                 0 |            0 |            nan |    13381 |
+| gpt-4o-mini           | NL14 | guardrail   | rostering   | feasible | nan      |          nan      |               nan |          nan |              0 |     5944 |
+| gpt-4o-mini           | NL15 | guardrail   | rostering   | feasible | nan      |          nan      |               nan |          nan |              0 |     5982 |
+| gpt-4o-mini           | NL16 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     5519 |
+| gpt-4o-mini           | NL17 | guardrail   | rostering   | error    | nan      |          nan      |               nan |          nan |              1 |     5997 |
+| gpt-4o-mini           | NL18 | guardrail   | rerostering | error    | nan      |          nan      |               nan |            0 |              0 |    13677 |
+
+
+![LLM Model Comparison](figures/llm_comparison.png)
+
+
+## Axis 1 Extension: Ward-Size Scalability (30n-50n)
+
+# Axis 1 Extension: Ward-Size Scalability (30n vs 40n vs 50n)
+
+## Scalability Summary by Instance & Runner
+
+| Instance      | Runner       | S1 Valid   | S1 Avg Soft   | Night Spread   | Max Consec N   | 1-Day OFF   | S2 Single Sick Valid   | S2 Changes   | S2 Infeasible   |   Avg Time (s) |
+|:--------------|:-------------|:-----------|:--------------|:---------------|:---------------|:------------|:-----------------------|:-------------|:----------------|---------------:|
+| inrc2_30n_28d | oracle       | 2/2        | 2655.0        | 8.0            | 5.0            | 7.0         | 1/1                    | 24.0         | 1/1             |          45.67 |
+| inrc2_30n_28d | agent        | 0/2        | -             | -              | -              | -           | -                      | -            | -               |          13.72 |
+| inrc2_30n_28d | agent_no_rag | 2/2        | 3602.5        | 4.0            | 3.0            | 1.5         | 1/1                    | 116.0        | 1/1             |          55.2  |
+| inrc2_30n_28d | greedy       | 0/2        | -             | -              | -              | -           | -                      | -            | -               |           0.01 |
+| inrc2_40n_28d | oracle       | 2/2        | 3115.0        | 9.0            | 5.0            | 7.0         | 1/1                    | 45.0         | 1/1             |          45.77 |
+| inrc2_40n_28d | agent        | 2/2        | 4887.5        | 2.5            | 3.0            | 2.5         | 1/1                    | 99.0         | 1/1             |          55.41 |
+| inrc2_40n_28d | agent_no_rag | 2/2        | 4737.5        | 4.0            | 3.0            | 0.5         | 1/1                    | 144.0        | 1/1             |          54.81 |
+| inrc2_40n_28d | greedy       | 0/2        | -             | -              | -              | -           | -                      | -            | -               |           0    |
+| inrc2_50n_28d | oracle       | 2/2        | 4105.0        | 12.0           | 5.0            | 23.0        | 1/1                    | 73.0         | 1/1             |          46.16 |
+| inrc2_50n_28d | agent        | 2/2        | 5372.5        | 5.5            | 3.0            | 1.0         | 1/1                    | 210.0        | 1/1             |          56.36 |
+| inrc2_50n_28d | agent_no_rag | 2/2        | 5342.5        | 6.0            | 3.0            | 1.0         | 1/1                    | 136.0        | 1/1             |          56.3  |
+| inrc2_50n_28d | greedy       | 0/2        | -             | -              | -              | -           | -                      | -            | -               |           0.01 |
+
+
+## Per-Case Results
+
+| instance      | runner       | scenario            |   seed | stage      | status     | valid   |   soft_total |   night_spread |   max_consec_night |   one_day_off_count |   changes |   parse_exact_rate |   elapsed_sec |
+|:--------------|:-------------|:--------------------|-------:|:-----------|:-----------|:--------|-------------:|---------------:|-------------------:|--------------------:|----------:|-------------------:|--------------:|
+| inrc2_30n_28d | oracle       | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         2655 |              8 |                  5 |                   7 |       nan |           nan      |       60.6525 |
+| inrc2_30n_28d | oracle       | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |           nan      |        0.5706 |
+| inrc2_30n_28d | agent        | infeasible_shortage |     42 | 1_initial  | error      | False   |          nan |            nan |                nan |                 nan |       nan |             0.9677 |       12.21   |
+| inrc2_30n_28d | agent_no_rag | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         3620 |              4 |                  3 |                   3 |       nan |             1      |       76.43   |
+| inrc2_30n_28d | agent_no_rag | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |             1      |        5.56   |
+| inrc2_30n_28d | greedy       | infeasible_shortage |     42 | 1_initial  | feasible   | False   |        28005 |             11 |                  6 |                 157 |       nan |             0      |        0.0052 |
+| inrc2_30n_28d | oracle       | single_sick         |     42 | 1_initial  | feasible   | True    |         2655 |              8 |                  5 |                   7 |       nan |           nan      |       60.6525 |
+| inrc2_30n_28d | oracle       | single_sick         |     42 | 2_reroster | feasible   | True    |         2565 |              8 |                  5 |                   7 |        24 |           nan      |       60.7931 |
+| inrc2_30n_28d | agent        | single_sick         |     42 | 1_initial  | error      | False   |          nan |            nan |                nan |                 nan |       nan |             0.9677 |       15.23   |
+| inrc2_30n_28d | agent_no_rag | single_sick         |     42 | 1_initial  | feasible   | True    |         3585 |              4 |                  3 |                   0 |       nan |             1      |       71.32   |
+| inrc2_30n_28d | agent_no_rag | single_sick         |     42 | 2_reroster | feasible   | True    |         3440 |              3 |                  3 |                   0 |       116 |             1      |       67.47   |
+| inrc2_30n_28d | greedy       | single_sick         |     42 | 1_initial  | feasible   | False   |        28005 |             11 |                  6 |                 157 |       nan |             0      |        0.0052 |
+| inrc2_40n_28d | oracle       | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         3115 |              9 |                  5 |                   7 |       nan |           nan      |       60.7941 |
+| inrc2_40n_28d | oracle       | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |           nan      |        0.7529 |
+| inrc2_40n_28d | agent        | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         4785 |              2 |                  3 |                   2 |       nan |             1      |       72.28   |
+| inrc2_40n_28d | agent        | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |             1      |        6.42   |
+| inrc2_40n_28d | agent_no_rag | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         4480 |              5 |                  3 |                   0 |       nan |             1      |       73.27   |
+| inrc2_40n_28d | agent_no_rag | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |             1      |        5.25   |
+| inrc2_40n_28d | greedy       | infeasible_shortage |     42 | 1_initial  | feasible   | False   |        52700 |              7 |                  5 |                 223 |       nan |             0      |        0.0046 |
+| inrc2_40n_28d | oracle       | single_sick         |     42 | 1_initial  | feasible   | True    |         3115 |              9 |                  5 |                   7 |       nan |           nan      |       60.7941 |
+| inrc2_40n_28d | oracle       | single_sick         |     42 | 2_reroster | feasible   | True    |         2930 |             10 |                  5 |                   7 |        45 |           nan      |       60.7557 |
+| inrc2_40n_28d | agent        | single_sick         |     42 | 1_initial  | feasible   | True    |         4990 |              3 |                  3 |                   3 |       nan |             1      |       75.67   |
+| inrc2_40n_28d | agent        | single_sick         |     42 | 2_reroster | feasible   | True    |         4850 |              3 |                  3 |                   3 |        99 |             1      |       67.25   |
+| inrc2_40n_28d | agent_no_rag | single_sick         |     42 | 1_initial  | feasible   | True    |         4995 |              3 |                  3 |                   1 |       nan |             1      |       74.85   |
+| inrc2_40n_28d | agent_no_rag | single_sick         |     42 | 2_reroster | feasible   | True    |         4540 |              3 |                  3 |                   1 |       144 |             1      |       65.86   |
+| inrc2_40n_28d | greedy       | single_sick         |     42 | 1_initial  | feasible   | False   |        52700 |              7 |                  5 |                 223 |       nan |             0      |        0.0046 |
+| inrc2_50n_28d | oracle       | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         4105 |             12 |                  5 |                  23 |       nan |           nan      |       61.3469 |
+| inrc2_50n_28d | oracle       | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |           nan      |        0.9963 |
+| inrc2_50n_28d | agent        | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         5595 |              5 |                  3 |                   1 |       nan |             1      |       75.79   |
+| inrc2_50n_28d | agent        | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |             1      |        6.17   |
+| inrc2_50n_28d | agent_no_rag | infeasible_shortage |     42 | 1_initial  | feasible   | True    |         5695 |              6 |                  3 |                   2 |       nan |             1      |       76.91   |
+| inrc2_50n_28d | agent_no_rag | infeasible_shortage |     42 | 2_reroster | infeasible | False   |          nan |            nan |                nan |                 nan |       nan |             1      |        4.66   |
+| inrc2_50n_28d | greedy       | infeasible_shortage |     42 | 1_initial  | feasible   | False   |        58040 |             12 |                  5 |                 259 |       nan |             0      |        0.0065 |
+| inrc2_50n_28d | oracle       | single_sick         |     42 | 1_initial  | feasible   | True    |         4105 |             12 |                  5 |                  23 |       nan |           nan      |       61.3469 |
+| inrc2_50n_28d | oracle       | single_sick         |     42 | 2_reroster | feasible   | True    |         3925 |             12 |                  5 |                  23 |        73 |           nan      |       60.9613 |
+| inrc2_50n_28d | agent        | single_sick         |     42 | 1_initial  | feasible   | True    |         5150 |              6 |                  3 |                   1 |       nan |             1      |       78.6    |
+| inrc2_50n_28d | agent        | single_sick         |     42 | 2_reroster | feasible   | True    |         5105 |              4 |                  3 |                   0 |       210 |             1      |       64.87   |
+| inrc2_50n_28d | agent_no_rag | single_sick         |     42 | 1_initial  | feasible   | True    |         4990 |              6 |                  3 |                   0 |       nan |             1      |       78.06   |
+| inrc2_50n_28d | agent_no_rag | single_sick         |     42 | 2_reroster | feasible   | True    |         4835 |              4 |                  3 |                   0 |       136 |             1      |       65.58   |
+| inrc2_50n_28d | greedy       | single_sick         |     42 | 1_initial  | feasible   | False   |        58040 |             12 |                  5 |                 259 |       nan |             0      |        0.0065 |
+
+
+![Ward-Size Scalability](figures/scalability.png)
+
+
 ## Axis 3: RAG Retrieval & E2E Grounding
 
 # Axis 3: RAG Retrieval & End-to-End Grounding Benchmark
