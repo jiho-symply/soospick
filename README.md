@@ -59,4 +59,9 @@ pip install -r requirements.txt
 
 ## 실행
 
-시연(Gradio)과 실험 실행 방법은 구현 후 이 자리에 추가합니다.
+```powershell
+python -m unittest agent.tests.test_pipeline   # API 없이 에이전트 흐름 점검
+python -m demo.app                             # Gradio 시연 → http://127.0.0.1:7860
+```
+
+자세한 내용: [agent/README.md](agent/README.md), [demo/README.md](demo/README.md), [solvers/README.md](solvers/README.md)

@@ -10,12 +10,14 @@ pandas
 # --- 데이터 (data/, 데이터 담당) ---
 
 # --- 에이전트 (agent/, 에이전트 담당) ---
+langchain
 langchain-core
 langgraph
-# LLM 제공사 패키지는 사용할 LLM을 정한 뒤 추가 (예: langchain-openai, langchain-anthropic 등)
+langchain-google-genai   # 개발용 Gemma 4
+langchain-openai         # 평가용 GPT-6 Luna
 
 # --- 솔버 (solvers/, 에이전트 담당) ---
-gurobipy
+gurobipy   # 설치된 라이선스 버전에 맞출 것 (solvers/README.md)
 cplex
 docplex
 ortools
