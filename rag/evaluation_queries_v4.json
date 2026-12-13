@@ -1,0 +1,592 @@
+[
+  {
+    "id": "NL01",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL01",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "쌤, 저 검사 일정이 잡혀서요. 내일은 가능하면 그냥 하루 통으로 빼주실 수 있어요? 아예 확정된 건 아니에요."
+      }
+    ],
+    "evidence": [
+      "REQ-02",
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL02",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL02",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "휴가 결재 방금 났어요. 오늘은 병원에 아예 못 갑니다. 일찍이든 밤이든 전부요."
+      }
+    ],
+    "evidence": [
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL03",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL03",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "죄송한데 내일 밤번만 못 들어가요. 수간호사님 승인 받았고, 낮에 근무하는 건 괜찮아요."
+      }
+    ],
+    "evidence": [
+      "REQ-02",
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL04",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL04",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "간호사005 쌤 14일 병가 처리 승인했어요. 당일 근무는 다 빼 주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-03",
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL05",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL05",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "14일 나이트 Nurse 자리가 빠듯해요. 최소 정원 기준을 한 자리 올려 주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-01",
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL06",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL06",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "내일 데이 담당 Nurse 정원 한 명 줄여 주세요. 그리고 14일 간호사004는 병가 승인됐으니 하루 다 빼주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-02",
+      "REQ-06"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL07",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL07",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "수쌤, 내일 D 자리 한 명만 더요. 어떤 역할인지도 제가 아직 전달 못 받았어요."
+      }
+    ],
+    "evidence": [
+      "REQ-04",
+      "REQ-05"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL08",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL08",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "그날 그 쌤 일단 근무 빼주실래요? 날짜랑 이름은 저도 아직 모르겠어요."
+      }
+    ],
+    "evidence": [
+      "REQ-03",
+      "REQ-05"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL09",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL09",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "이번 근무표에서 누가 와도 상관없고, 내 야간을 매주 오후 11시까지만 하는 반쪽 나이트로 보장해줘요."
+      }
+    ],
+    "evidence": [
+      "REQ-04",
+      "REQ-07"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL10",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL10A",
+        "received_on": "2027-02-08",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "13일은 가능하면 쉬고 싶어요. 하루 다요."
+      },
+      {
+        "request_id": "NL10",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "지난번에 13일에 쉬고 싶다고 보낸 요청 NL10A 있잖아요. 그거 그냥 없던 걸로 해 주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-08"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL11",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL11",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "주말에 원래 들어가 있던 표를 다 뒤집으면 힘들어요. 사람×날짜 기준 딱 다섯 칸까지만 고치세요."
+      }
+    ],
+    "evidence": [
+      "REQ-09"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL12",
+    "mode": "rostering",
+    "requests": [
+      {
+        "request_id": "NL12",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "role": "head_nurse"
+        },
+        "text": "밤번이 자꾸 몇 명한테만 가더라고요. 야간 근무 편중 완화 가중치는 이번 편성에서 9로 해주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-09"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL13",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL13",
+        "received_on": "2027-02-08",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "저 지난주 월요일에 글 올린 거예요. 글 받으신 날 기준 내일 얼리만 피하고 싶었어요. 다른 조는 괜찮아요."
+      }
+    ],
+    "evidence": [
+      "REQ-02",
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL14",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL14",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "저 16일 나이트는 가능하면 안 넣어 주세요. 그리고 18일은 무슨 근무든 괜찮고요."
+      }
+    ],
+    "evidence": [
+      "REQ-04"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL15",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL15A",
+        "received_on": "2027-02-08",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "16일 이브닝은 가능하면 피하고 싶어요."
+      },
+      {
+        "request_id": "NL15",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "쌤 16일 Late 가능하면 빼고 싶다고 했던 NL15A요. 사정 바뀌어서 17일 Late로만 바꿔주세요."
+      }
+    ],
+    "evidence": [
+      "REQ-08"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "NL16",
+    "mode": "rerostering",
+    "requests": [
+      {
+        "request_id": "NL16",
+        "received_on": "2027-02-10",
+        "speaker": {
+          "nurse_id": "NU_5"
+        },
+        "text": "15일은 쉬고 싶어서 미리 말씀드려요. 그리고 17일은 제가 교육 들어가는 게 승인됐으니 나이트는 할 수 없어요."
+      }
+    ],
+    "evidence": [
+      "REQ-04",
+      "REQ-06"
+    ],
+    "track": "request"
+  },
+  {
+    "id": "POL01",
+    "track": "policy",
+    "query": "쌤 14일 표 한 번 손보려고요. 원래 올라간 표랑 몇 칸까지 차이 나도 돼요?",
+    "hospital_id": "HANA",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-12",
+    "applies_on": "2027-02-14",
+    "evidence": [
+      "HANA-change_cap-r1"
+    ]
+  },
+  {
+    "id": "POL02",
+    "track": "policy",
+    "query": "다음 바뀐 지침 적용하면 기존 표를 몇 자리까지 조정할 수 있죠? 15일 재편성 건이요.",
+    "hospital_id": "HANA",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-12",
+    "applies_on": "2027-02-15",
+    "evidence": [
+      "HANA-change_cap-r2"
+    ]
+  },
+  {
+    "id": "POL03",
+    "track": "policy",
+    "query": "오늘 도는 새 초안 봤는데, 이미 올라간 표 오늘 뜯어고칠 때 진짜 최대 몇 칸이에요?",
+    "hospital_id": "HANA",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-18",
+    "applies_on": "2027-02-18",
+    "evidence": [
+      "HANA-change_cap-r2"
+    ]
+  },
+  {
+    "id": "POL04",
+    "track": "policy",
+    "query": "24일 오면 바꾼 칸 상한이 다시 달라진다던데 미리 확인해서 수치 알려주세요.",
+    "hospital_id": "HANA",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-20",
+    "applies_on": "2027-02-24",
+    "evidence": []
+  },
+  {
+    "id": "POL05",
+    "track": "policy",
+    "query": "24일 적용할 새 판이 오늘 올라왔다던데 조정 가능한 자리 수 알려주세요.",
+    "hospital_id": "HANA",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-21",
+    "applies_on": "2027-02-24",
+    "evidence": [
+      "HANA-change_cap-r3"
+    ]
+  },
+  {
+    "id": "POL06",
+    "track": "policy",
+    "query": "하나에서 들은 숫자랑 여기랑 다르대요. 우리 쪽 오늘 표 뒤집을 때 몇 칸까지 돼요?",
+    "hospital_id": "DURI",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-18",
+    "applies_on": "2027-02-18",
+    "evidence": [
+      "DURI-change_cap-r1"
+    ]
+  },
+  {
+    "id": "POL07",
+    "track": "policy",
+    "query": "저희 병동은 표 고칠 때 최대 몇 칸까지예요? 자료 어디에 있는지요.",
+    "hospital_id": "MIRAE",
+    "rule_key": "change_cap",
+    "observed_on": "2027-02-18",
+    "applies_on": "2027-02-18",
+    "evidence": []
+  },
+  {
+    "id": "POL08",
+    "track": "policy",
+    "query": "이번 판은 밤 근무 몰린 것만 보는 거 맞죠? 세기가 몇이에요?",
+    "hospital_id": "HANA",
+    "rule_key": "fairness",
+    "observed_on": "2027-02-15",
+    "applies_on": "2027-02-16",
+    "evidence": [
+      "HANA-fairness-r1"
+    ]
+  },
+  {
+    "id": "POL09",
+    "track": "policy",
+    "query": "오늘 기준으로 야간이랑 주말 공평하게 돌리려면 적용 대상이랑 가중치 어떻게 돼요?",
+    "hospital_id": "HANA",
+    "rule_key": "fairness",
+    "observed_on": "2027-02-17",
+    "applies_on": "2027-02-17",
+    "evidence": [
+      "HANA-fairness-r2"
+    ]
+  },
+  {
+    "id": "POL10",
+    "track": "policy",
+    "query": "밤도 같이 보는 쪽인가요, 토일만 공평하게 보는 쪽인가요? 얼마짜리 가중치 쓰죠?",
+    "hospital_id": "DURI",
+    "rule_key": "fairness",
+    "observed_on": "2027-02-21",
+    "applies_on": "2027-02-21",
+    "evidence": [
+      "DURI-fairness-r1"
+    ]
+  },
+  {
+    "id": "POL11",
+    "track": "policy",
+    "query": "그날 쉬었으면 좋겠다는 요청을 못 맞췄을 때 한 번당 몇 점 잡아요?",
+    "hospital_id": "HANA",
+    "rule_key": "preferences",
+    "observed_on": "2027-02-18",
+    "applies_on": "2027-02-18",
+    "evidence": [
+      "HANA-preferences-r1"
+    ]
+  },
+  {
+    "id": "POL12",
+    "track": "policy",
+    "query": "우리 오늘부터 희망 쉬는 날 반영 안 될 때 벌점 올라간다고 들었는데 몇 점이에요?",
+    "hospital_id": "HANA",
+    "rule_key": "preferences",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-19",
+    "evidence": [
+      "HANA-preferences-r2"
+    ]
+  },
+  {
+    "id": "POL13",
+    "track": "policy",
+    "query": "여기도 전에 있던 병동처럼 휴무 희망 놓치면 벌점 가중치 있어요? 얼마죠?",
+    "hospital_id": "DURI",
+    "rule_key": "preferences",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-19",
+    "evidence": []
+  },
+  {
+    "id": "POL14",
+    "track": "policy",
+    "query": "여기 규정이나 법에 야간 뒤부터 법정 휴식이 몇 시간이라고 돼 있죠?",
+    "hospital_id": "HANA",
+    "rule_key": "legal_hours",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-19",
+    "evidence": []
+  },
+  {
+    "id": "POL15",
+    "track": "policy",
+    "query": "공지 봤는데, 금요일 밤번도 책임간호사 두 분 잡아야 돼요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-19",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r1"
+    ]
+  },
+  {
+    "id": "POL16",
+    "track": "policy",
+    "query": "이번 토요일 나이트요. 책임 선생님 한 분만 계셔도 돼요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-20",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r2"
+    ]
+  },
+  {
+    "id": "POL17",
+    "track": "policy",
+    "query": "일요일 밤번 표도 다시 볼게요. 책임간호사 몇 명 꼭 있어야 해요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-21",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r2"
+    ]
+  },
+  {
+    "id": "POL18",
+    "track": "policy",
+    "query": "월요일 밤부터는 차지 한 분으로 돌아가도 되죠?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-22",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r1"
+    ]
+  },
+  {
+    "id": "POL19",
+    "track": "policy",
+    "query": "토요일 야간 책임간호사 두 분 얘기 돌던데 지금 나온 기준이 뭐예요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-17",
+    "applies_on": "2027-02-20",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r1"
+    ]
+  },
+  {
+    "id": "POL20",
+    "track": "policy",
+    "query": "토요일 야간 책임간호사 두 분 얘기 돌던데 지금 나온 기준이 뭐예요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-18",
+    "applies_on": "2027-02-20",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r2"
+    ]
+  },
+  {
+    "id": "POL21",
+    "track": "policy",
+    "query": "단톡 초안엔 밤번 차지 세 분이라는데 일요일에 정말 다 잡아요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-20",
+    "applies_on": "2027-02-21",
+    "evidence": [
+      "HANA-night_head_nurse_minimum-r2"
+    ]
+  },
+  {
+    "id": "POL22",
+    "track": "policy",
+    "query": "하나 쪽은 토요일 야간 둘이라네요. 두리도 책임간호사 두 분이에요?",
+    "hospital_id": "DURI",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-20",
+    "evidence": [
+      "DURI-night_head_nurse_minimum-r1"
+    ]
+  },
+  {
+    "id": "POL23",
+    "track": "policy",
+    "query": "저희 병원도 일요일 밤번에 책임간호사 두 사람이 필수예요?",
+    "hospital_id": "UNKNOWN",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-02-21",
+    "evidence": []
+  },
+  {
+    "id": "POL24",
+    "track": "policy",
+    "query": "1월 말 야간 기록 보는데 그때 적용된 책임간호사 최소 인원 찾아줄래요?",
+    "hospital_id": "HANA",
+    "rule_key": "night_head_nurse_minimum",
+    "observed_on": "2027-02-19",
+    "applies_on": "2027-01-31",
+    "evidence": []
+  }
+]
