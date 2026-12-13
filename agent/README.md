@@ -9,8 +9,10 @@
 ```powershell
 python -m unittest agent.tests.test_pipeline -v      # API 없이 흐름·규약 점검
 python -m agent.pipeline                             # PIPELINE.md의 흐름도(Mermaid) 출력
-python -m bench.run_bench --runners oracle agent --instances inrc2_30n_28d --scenarios single_sick --seeds 42
+python -m bench.run_bench --runners agent --instances inrc2_30n_28d --scenarios single_sick --seeds 42
 ```
+
+솔버 라이선스 없이 모두 돌아갑니다 (기본 솔버 CP-SAT). Oracle과 비교하려면 `--runners oracle agent`로 실행하며, Oracle에는 Gurobi 라이선스가 필요합니다.
 
 벤치마크 실행 함수는 `agent.pipeline.run_agent`입니다.
 

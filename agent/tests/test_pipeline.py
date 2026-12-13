@@ -10,10 +10,11 @@ from bench.evaluator import evaluate_parsed_requests, evaluate_roster
 from data import generate_scenario, get_observation, load_expectations, normalize_requests, resolve_requests
 
 from agent import llm
-from agent.inrc2_model import build_model, objective_of
+from agent.inrc2_model import build_model, decode, objective_of
 from agent.pipeline import build_graph, initial_state, run_agent, to_result
-from agent.spec import ModelSpec, check_spec, default_spec
+from agent.spec import CHANGE_WEIGHT, ModelSpec, check_spec, default_spec
 from agent.tests.fakes import RuleLLM
+from solvers import solve
 
 TL = 6.0        # short solver limit: these tests check contracts, not solution quality
 
@@ -130,18 +131,46 @@ class PipelineTest(unittest.TestCase):
 
 class ModelTest(unittest.TestCase):
     def test_objective_matches_evaluator(self):
-        from bench.run_bench import _run_oracle
+        """On valid rosters the model's objective equals the benchmark evaluator's cost.
+
+        Two rosters per stage, both from CP-SAT (no Gurobi licence needed): the optimised one,
+        and one solved with every weight at 0. The second breaks far more soft rules (about 9x the
+        cost on this case), so many more cost rows are checked than an optimised roster triggers.
+        """
         case, gold, expected2 = case_of("advance_notice")
-        obs = get_observation(case, "2027-02-01")
-        inst = obs["instance"]
-        r1 = _run_oracle(obs, gold["initial_requests"], 10).roster
-        event_date = case["events"][0]["announced_on"]
-        r2 = _run_oracle(get_observation(case, event_date, r1), expected2, 10).roster
-        active = resolve_requests(normalize_requests(expected2, {"instance": inst})["requests"])
-        built = build_model(inst, active, default_spec(inst, "rerostering", active),
-                            previous_roster=r1, as_of=event_date)
-        ev = evaluate_roster(r2, inst, previous_roster=r1, as_of=event_date, expected_requests=expected2)
-        self.assertEqual(objective_of(built, r2), ev["soft_total"] + 5 * ev["changes_from_base"])
+        inst = get_observation(case, "2027-02-01")["instance"]
+
+        def active_of(requests):
+            return resolve_requests(normalize_requests(requests, {"instance": inst})["requests"])
+
+        def build(problem, active, zero=False, **kw):
+            spec = default_spec(inst, problem, active)
+            if zero:
+                spec.objective = {k: 0 for k in spec.objective}
+            return build_model(inst, active, spec, **kw)
+
+        def roster_of(built):
+            res = solve(built.model, "cpsat", TL)
+            self.assertIn(res.status, ("OPTIMAL", "FEASIBLE"))
+            return decode(built, res.values)
+
+        a1 = active_of(gold["initial_requests"])
+        b1 = build("rostering", a1)
+        r1 = roster_of(b1)
+        for name, r in (("optimised", r1), ("unoptimised", roster_of(build("rostering", a1, zero=True)))):
+            with self.subTest(stage=1, roster=name):
+                ev = evaluate_roster(r, inst, expected_requests=gold["initial_requests"])
+                self.assertTrue(ev["valid"], ev["hard_errors"])
+                self.assertEqual(objective_of(b1, r), ev["soft_total"])
+
+        kw = {"previous_roster": r1, "as_of": case["events"][0]["announced_on"]}
+        a2 = active_of(expected2)
+        b2 = build("rerostering", a2, **kw)
+        for name, r in (("optimised", roster_of(b2)), ("unoptimised", roster_of(build("rerostering", a2, zero=True, **kw)))):
+            with self.subTest(stage=2, roster=name):
+                ev = evaluate_roster(r, inst, expected_requests=expected2, **kw)
+                self.assertTrue(ev["valid"], ev["hard_errors"])
+                self.assertEqual(objective_of(b2, r), ev["soft_total"] + CHANGE_WEIGHT * ev["changes_from_base"])
 
     def test_spec_rules(self):
         inst = get_observation(case_of("single_sick")[0], "2027-02-01")["instance"]
