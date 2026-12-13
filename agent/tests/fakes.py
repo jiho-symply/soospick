@@ -51,6 +51,9 @@ def _read_shifts(text: str) -> list:
 
 def read_request(raw: dict) -> dict:
     t, rid, sp = raw["text"], raw["request_id"], raw["speaker"]
+    named = re.search(r"간호사(\d+)", t) if sp["role"] == "head_nurse" else None
+    if named and not ("자격" in t and "늘려" in t):   # demo ward: 간호사k is Nk (data texts never name nurses)
+        sp = {"role": "nurse", "nurse_id": f"N{int(named.group(1))}"}
     if sp["role"] == "head_nurse" and not ("자격" in t and "늘려" in t):
         return {"request_id": rid, "kind": "planning_instruction",
                 "policy_refs": ["coverage", "forbidden_successions", "contracts", "shift_types"]}

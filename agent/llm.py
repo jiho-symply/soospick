@@ -27,10 +27,16 @@ def get_llm():
     provider = os.getenv("LLM_PROVIDER", "google_genai")
     model = os.getenv("LLM_MODEL", "gemma-4-31b-it")
     key = os.getenv("LLM_API_KEY") or None
-    kwargs = {"temperature": 0, "timeout": float(os.getenv("LLM_TIMEOUT", "180")),
+    kwargs = {"timeout": float(os.getenv("LLM_TIMEOUT", "180")),
               "max_retries": int(os.getenv("LLM_MAX_RETRIES", "2"))}
-    if os.getenv("LLM_THINKING"):          # google_genai: minimal / low / high
+    # GPT-6 Luna accepts only its default temperature, so 0 is the default for Gemma only
+    temperature = os.getenv("LLM_TEMPERATURE", "0" if provider == "google_genai" else "")
+    if temperature:
+        kwargs["temperature"] = float(temperature)
+    if os.getenv("LLM_THINKING") and provider == "google_genai":   # minimal / low / high
         kwargs["thinking_level"] = os.environ["LLM_THINKING"]
+    if os.getenv("LLM_REASONING") and provider == "openai":        # low / medium / high
+        kwargs["reasoning_effort"] = os.environ["LLM_REASONING"]
     if key:
         kwargs["google_api_key" if provider == "google_genai" else "api_key"] = key
     return init_chat_model(model, model_provider=provider, **kwargs)
