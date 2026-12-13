@@ -147,7 +147,7 @@ class ModelTest(unittest.TestCase):
             spec = default_spec(inst, problem, active)
             if zero:
                 spec.objective = {k: 0 for k in spec.objective}
-            return build_model(inst, active, spec, **kw)
+            return build_model(inst, active, spec, realistic=False, **kw)
 
         def roster_of(built):
             res = solve(built.model, "cpsat", TL)
@@ -185,6 +185,37 @@ class ModelTest(unittest.TestCase):
         self.assertTrue(check_spec(heavier, problem="rerostering", instance=inst, active=active, instructions=[]))
         self.assertEqual(check_spec(heavier, problem="rerostering", instance=inst, active=active,
                                     instructions=["기존 표는 최대한 적게 바꿔 주세요."]), [])
+
+    def test_realistic_model_balanced(self):
+        from demo.ward import build_ward
+        inst, _ = build_ward({"책임": 2, "일반": 6, "보조": 2})
+        self.assertIsNotNone(inst)
+        spec = default_spec(inst, "rostering", [])
+        built = build_model(inst, [], spec)
+        res = solve(built.model, "cpsat", 10.0)
+        self.assertIn(res.status, ("OPTIMAL", "FEASIBLE"))
+        roster = decode(built, res.values)
+        ev = evaluate_roster(roster, inst)
+        self.assertTrue(ev["valid"], ev["hard_errors"])
+        dates = built.dates
+        by_nurse = {n["nurse_id"]: {} for n in inst["nurses"]}
+        for row in roster:
+            by_nurse[row["nurse_id"]][row["date"]] = row["shift"]
+        max_consec_night = 0
+        n_1off_ed = 0
+        for n in inst["nurses"]:
+            seq = [by_nurse[n["nurse_id"]][d] for d in dates]
+            cur = 0
+            for i, s in enumerate(seq):
+                if s == "Night":
+                    cur += 1
+                    max_consec_night = max(max_consec_night, cur)
+                else:
+                    cur = 0
+                if i >= 2 and seq[i - 2] == "Night" and seq[i - 1] == "OFF" and s in ("Early", "Day"):
+                    n_1off_ed += 1
+        self.assertLessEqual(max_consec_night, 3)
+        self.assertEqual(n_1off_ed, 0)
 
 
 if __name__ == "__main__":

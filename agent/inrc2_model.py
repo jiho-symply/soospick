@@ -8,6 +8,7 @@ as in the evaluator. Rerostering adds a per-cell change penalty (shift or skill 
 """
 from __future__ import annotations
 
+import os
 from collections import Counter
 from dataclasses import dataclass, field
 from itertools import count
@@ -36,15 +37,31 @@ def _index(roster):
 
 
 def build_model(instance: dict, active: list[dict], spec: ModelSpec, *,
-                previous_roster: list[dict] | None = None, as_of: str | None = None) -> Built:
+                previous_roster: list[dict] | None = None, as_of: str | None = None,
+                realistic: bool | None = None) -> Built:
+    if realistic is None:
+        realistic = os.getenv("REALISTIC_ROSTER", "1").strip().lower() not in ("0", "false", "no", "off")
     dates = days_between(instance["start_date"], instance["end_date"])
     H = len(dates)
     day = {d: i for i, d in enumerate(dates)}
     shifts = [s["shift_id"] for s in instance["shift_types"]]
     contracts = {c["contract_id"]: c for c in instance["contracts"]}
-    stypes = {s["shift_id"]: s for s in instance["shift_types"]}
+    stypes = {s["shift_id"]: dict(s) for s in instance["shift_types"]}
     history = {h["nurse_id"]: h for h in instance["history"]}
     W = dict(spec.objective)
+    has_obj = any(W.values())
+    if realistic and has_obj:
+        W["consecutive_off"] = max(W.get("consecutive_off", 0), 80)
+        W["consecutive_work"] = max(W.get("consecutive_work", 0), 60)
+        W["consecutive_same_shift"] = max(W.get("consecutive_same_shift", 0), 25)
+        if "Night" in stypes:
+            stypes["Night"]["min_consecutive"] = min(int(stypes["Night"]["min_consecutive"]), 2)
+            stypes["Night"]["max_consecutive"] = min(int(stypes["Night"]["max_consecutive"]), 3)
+        for sid in ("Early", "Late"):
+            if sid in stypes:
+                stypes[sid]["max_consecutive"] = min(int(stypes[sid]["max_consecutive"]), 4)
+        if "Day" in stypes:
+            stypes["Day"]["max_consecutive"] = min(int(stypes["Day"]["max_consecutive"]), 5)
     hard = set(spec.hard)
     m = Model()
     uid = count()
@@ -232,6 +249,78 @@ def build_model(instance: dict, active: list[dict], spec: ModelSpec, *,
                 row([(hi, 1)] + [(v, -c) for v, c in terms], ">=", 0, "fairness")
                 row([(lo, -1)] + terms, ">=", 0, "fairness")
             m.objective += [(hi, fair.weight), (lo, -fair.weight)]
+
+    # ---------------------------------------------------------------- realistic scheduling tuning
+    if realistic and has_obj:
+        def _add_range_fairness(tag: str, per_nurse: dict[str, list[tuple[str, int]]], weight: int, hi_ub: int = H) -> None:
+            if len(per_nurse) < 2 or weight <= 0:
+                return
+            hi_v = m.add_var(f"rfair_hi|{tag}", 0, hi_ub)
+            lo_v = m.add_var(f"rfair_lo|{tag}", 0, hi_ub)
+            for _, terms in per_nurse.items():
+                if not terms:
+                    continue
+                row([(hi_v, 1)] + [(v, -c) for v, c in terms], ">=", 0, "realistic_fair")
+                row([(lo_v, -1)] + terms, ">=", 0, "realistic_fair")
+            m.objective += [(hi_v, weight), (lo_v, -weight)]
+
+        if "Night" in shifts:
+            for nid in built.nurse_ids:
+                for di in range(H - 3):
+                    if di + 3 >= first:
+                        row([(y[nid, di + k, "Night"], 1) for k in range(4)], "<=", 3, "realistic_max3N", 500)
+                for di in range(H - 2):
+                    if di + 2 >= first:
+                        if "Early" in shifts:
+                            row([(y[nid, di, "Night"], 1), (y[nid, di + 2, "Early"], 1)], "<=", 1, "realistic_N_rec", 500)
+                        if "Day" in shifts:
+                            row([(y[nid, di, "Night"], 1), (y[nid, di + 2, "Day"], 1)], "<=", 1, "realistic_N_rec", 500)
+                for di in range(first, H):
+                    m.objective.append((y[nid, di, "Night"], 15))
+
+        has_night_fair = fair is not None and fair.target in ("night", "both")
+        has_weekend_fair = fair is not None and fair.target in ("weekend", "both")
+        nurse_skilled = [n["nurse_id"] for n in instance["nurses"] if "Nurse" in n["skills"]]
+        non_nurse = [n["nurse_id"] for n in instance["nurses"] if "Nurse" not in n["skills"]]
+
+        if not has_night_fair and "Night" in shifts:
+            _add_range_fairness(
+                "night_nurse",
+                {nid: [(y[nid, di, "Night"], 1) for di in range(H)] for nid in nurse_skilled},
+                120,
+            )
+
+        for gname, nids, gshifts, gweight in (
+            ("nurse", nurse_skilled, ("Early", "Day", "Late"), 35),
+            ("care", non_nurse, ("Early", "Day"), 50),
+        ):
+            for s in gshifts:
+                if s in shifts:
+                    _add_range_fairness(
+                        f"shift|{gname}|{s}",
+                        {nid: [(y[nid, di, s], 1) for di in range(H)] for nid in nids},
+                        gweight,
+                    )
+
+        wk_indices = [i for i in range(len(WEEKENDS)) if WEEKENDS[i][1] < H]
+        if not has_weekend_fair and wk_indices:
+            _add_range_fairness(
+                "weekend",
+                {nid: [(f"wk|{nid}|{i}", 1) for i in wk_indices] for nid in built.nurse_ids},
+                80,
+                hi_ub=len(wk_indices),
+            )
+
+        by_contract: dict[str, list[str]] = {}
+        for n in instance["nurses"]:
+            by_contract.setdefault(n["contract_id"], []).append(n["nurse_id"])
+        for cid, nids in by_contract.items():
+            _add_range_fairness(
+                f"work|{cid}",
+                {nid: [(w[nid, di], 1) for di in range(H)] for nid in nids},
+                50,
+            )
+
     return built
 
 
