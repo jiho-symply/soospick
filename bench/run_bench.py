@@ -54,9 +54,9 @@ def _run_oracle(
 
 def _load_agent_runner() -> RunnerFn:
     """Hook for teammate's `agent/` entrypoint once implemented."""
-    raise RuntimeError(
-        "agent/ is not implemented yet. Connect agent/ here in bench/run_bench.py:_load_agent_runner()."
-    )
+    from agent.pipeline import run_agent
+
+    return run_agent
 
 
 RUNNERS: dict[str, RunnerFn] = {
