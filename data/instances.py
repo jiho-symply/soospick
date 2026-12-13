@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .inrc2 import WEEKDAYS, read_history, read_scenario, read_week, source_record
+from .wording import date_text, request_text, shift_text
 
 ROOT = Path(__file__).resolve().parent
 VERSION = '2.0'
@@ -84,7 +85,7 @@ def _build_instance(config, start_date):
     coverage, requests, canonical, mappings = [], [], [], []
     requests.append({'request_id': 'R000', 'received_on': start_date, 'speaker': {'role': 'head_nurse'},
                      'origin': 'project_instruction',
-                     'text': '첨부한 4주 자료로 근무표를 편성해주세요. 날짜·근무조·자격별 최소 인원과 금지 근무 전환은 반드시 지켜주세요. 계약의 총 배정·연속근무·연속휴무·주말 조건과 희망 휴무는 원본의 soft 조건으로 유지해주세요. 한 사람이 한 근무에서 여러 자격 인원을 동시에 충족한 것으로 세지 마세요.'})
+                     'text': '첨부한 4주 자료 보고 근무표 짜주세요. 날짜마다 근무조별로 필요한 자격과 최소 인원은 꼭 맞추고, 금지된 근무 전환도 지켜주세요. 계약에 있는 총 배정, 연속근무, 연속휴무, 주말 조건이랑 희망 휴무는 원본대로 soft 조건으로 반영해주세요. 한 사람이 자격을 여러 개 갖고 있어도 같은 근무에서 여러 자격의 인원을 동시에 채운 것으로 세면 안 돼요.'})
     canonical.append({'request_id': 'R000', 'kind': 'planning_instruction',
                       'policy_refs': ['coverage', 'forbidden_successions', 'contracts', 'shift_types']})
     for position, week_id in enumerate(config['week_ids']):
@@ -103,9 +104,11 @@ def _build_instance(config, start_date):
             day = (first + timedelta(days=position * 7 + weekday)).isoformat()
             rid = 'R%03d' % len(requests)
             selected_shifts = shifts if raw['shift'] == 'Any' else [raw['shift']]
-            when = '%d일' % (position * 7 + weekday + 1)
-            text = (when + '에는 가능하면 쉬고 싶어요.' if raw['shift'] == 'Any' else
-                    '%s에는 가능하면 %s(%s) 근무를 피하고 싶어요.' % (when, SHIFT_LABELS.get(raw['shift'], raw['shift']), raw['shift']))
+            identity = [config['instance_id'], rid]
+            when = date_text([day], start_date, identity)
+            text = request_text('day_off' if raw['shift'] == 'Any' else 'shift_off',
+                                identity, when=when,
+                                shift=shift_text(raw['shift'], SHIFT_LABELS.get(raw['shift'], raw['shift']), identity))
             requests.append({'request_id': rid, 'received_on': start_date, 'speaker': {'role': 'nurse', 'nurse_id': raw['nurse_id']},
                              'text': text, 'origin': 'inrc2_shift_off_request',
                              'source': {'path': path.relative_to(ROOT).as_posix(), 'week_position': position, **raw}})

@@ -4404,7 +4404,7 @@
         "role": "head_nurse"
       },
       "origin": "project_instruction",
-      "text": "첨부한 4주 자료로 근무표를 편성해주세요. 날짜·근무조·자격별 최소 인원과 금지 근무 전환은 반드시 지켜주세요. 계약의 총 배정·연속근무·연속휴무·주말 조건과 희망 휴무는 원본의 soft 조건으로 유지해주세요. 한 사람이 한 근무에서 여러 자격 인원을 동시에 충족한 것으로 세지 마세요."
+      "text": "첨부한 4주 자료 보고 근무표 짜주세요. 날짜마다 근무조별로 필요한 자격과 최소 인원은 꼭 맞추고, 금지된 근무 전환도 지켜주세요. 계약에 있는 총 배정, 연속근무, 연속휴무, 주말 조건이랑 희망 휴무는 원본대로 soft 조건으로 반영해주세요. 한 사람이 자격을 여러 개 갖고 있어도 같은 근무에서 여러 자격의 인원을 동시에 채운 것으로 세면 안 돼요."
     },
     {
       "request_id": "R001",
@@ -4413,7 +4413,7 @@
         "role": "nurse",
         "nurse_id": "NU_7"
       },
-      "text": "2일에는 가능하면 쉬고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 2월 2일은 쉬게 해주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4430,7 +4430,7 @@
         "role": "nurse",
         "nurse_id": "TR_42"
       },
-      "text": "2일에는 가능하면 쉬고 싶어요.",
+      "text": "내일은 가능하면 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4447,7 +4447,7 @@
         "role": "nurse",
         "nurse_id": "HN_4"
       },
-      "text": "4일에는 가능하면 쉬고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 2월 4일(목요일)은 쉬게 해주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4464,7 +4464,7 @@
         "role": "nurse",
         "nurse_id": "NU_16"
       },
-      "text": "4일에는 가능하면 쉬고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 4일(목요일)은 쉬게 해주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4481,7 +4481,7 @@
         "role": "nurse",
         "nurse_id": "NU_23"
       },
-      "text": "4일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "4일(목요일) 이브닝 배정 제외를 희망합니다. 반드시 빼야 하는 건 아닙니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4498,7 +4498,7 @@
         "role": "nurse",
         "nurse_id": "HN_5"
       },
-      "text": "5일에는 가능하면 얼리(Early) 근무를 피하고 싶어요.",
+      "text": "근무표에 2월 5일(금요일) Early 근무는 가급적 안 넣어주셨으면 합니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4515,7 +4515,7 @@
         "role": "nurse",
         "nurse_id": "TR_42"
       },
-      "text": "5일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "2월 5일(금요일)은 가능하면 이브닝 근무를 피하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4532,7 +4532,7 @@
         "role": "nurse",
         "nurse_id": "CT_32"
       },
-      "text": "6일에는 가능하면 쉬고 싶어요.",
+      "text": "근무표 짜실 때 6일(토요일)은 가능하면 비워주실래요? 하루 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-4.txt",
@@ -4549,7 +4549,7 @@
         "role": "nurse",
         "nurse_id": "NU_26"
       },
-      "text": "9일에는 가능하면 쉬고 싶어요.",
+      "text": "선생님, 9일은 되도록 쉬는 쪽으로 잡아주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4566,7 +4566,7 @@
         "role": "nurse",
         "nurse_id": "CT_31"
       },
-      "text": "10일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "근무표에 10일 이브닝 근무는 가급적 안 넣어주셨으면 합니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4583,7 +4583,7 @@
         "role": "nurse",
         "nurse_id": "NU_7"
       },
-      "text": "10일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 10일은 가능하면 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4600,7 +4600,7 @@
         "role": "nurse",
         "nurse_id": "TR_43"
       },
-      "text": "10일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 10일(수요일)은 가능하면 데이 근무를 피하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4617,7 +4617,7 @@
         "role": "nurse",
         "nurse_id": "CT_35"
       },
-      "text": "11일에는 가능하면 쉬고 싶어요.",
+      "text": "근무표 짜실 때 2월 11일은 가능하면 비워주실래요? 하루 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4634,7 +4634,7 @@
         "role": "nurse",
         "nurse_id": "HN_4"
       },
-      "text": "11일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 11일(목요일) 하루는 쉬었으면 합니다. 꼭 쉬어야 하는 건 아니고 희망 사항이에요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4651,7 +4651,7 @@
         "role": "nurse",
         "nurse_id": "NU_11"
       },
-      "text": "11일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "11일(목요일) 데이 근무는 가급적 피하는 걸로 신청할게요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4668,7 +4668,7 @@
         "role": "nurse",
         "nurse_id": "NU_22"
       },
-      "text": "11일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 2월 11일(목요일) Day 근무는 빼주실래요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4685,7 +4685,7 @@
         "role": "nurse",
         "nurse_id": "TR_46"
       },
-      "text": "11일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "저 11일 나이트 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4702,7 +4702,7 @@
         "role": "nurse",
         "nurse_id": "HN_5"
       },
-      "text": "12일에는 가능하면 쉬고 싶어요.",
+      "text": "선생님, 2월 12일(금요일)은 되도록 쉬는 쪽으로 잡아주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4719,7 +4719,7 @@
         "role": "nurse",
         "nurse_id": "NU_20"
       },
-      "text": "12일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 12일 휴무로 신청할게요. 필수는 아니고, 되도록 맞춰주시면 감사하겠습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4736,7 +4736,7 @@
         "role": "nurse",
         "nurse_id": "NU_26"
       },
-      "text": "12일에는 가능하면 쉬고 싶어요.",
+      "text": "12일 하루는 쉬었으면 합니다. 꼭 쉬어야 하는 건 아니고 희망 사항이에요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4753,7 +4753,7 @@
         "role": "nurse",
         "nurse_id": "CT_31"
       },
-      "text": "13일에는 가능하면 쉬고 싶어요.",
+      "text": "13일(토요일) 휴무 희망합니다. 가급적 반영 부탁드립니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4770,7 +4770,7 @@
         "role": "nurse",
         "nurse_id": "NU_8"
       },
-      "text": "13일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "2월 13일은 가능하면 Late(이브닝) 근무를 피하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4787,7 +4787,7 @@
         "role": "nurse",
         "nurse_id": "NU_8"
       },
-      "text": "13일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "2월 13일 나이트 배정 제외를 희망합니다. 반드시 빼야 하는 건 아닙니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4804,7 +4804,7 @@
         "role": "nurse",
         "nurse_id": "TR_41"
       },
-      "text": "13일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 13일 데이(Day) 근무는 안 했으면 좋겠는데요. 여건이 되면 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4821,7 +4821,7 @@
         "role": "nurse",
         "nurse_id": "CT_28"
       },
-      "text": "14일에는 가능하면 쉬고 싶어요.",
+      "text": "제 희망 휴무는 2월 14일(일요일)입니다. 사정이 허락하면 그날 쉬고 싶습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4838,7 +4838,7 @@
         "role": "nurse",
         "nurse_id": "CT_30"
       },
-      "text": "14일에는 가능하면 얼리(Early) 근무를 피하고 싶어요.",
+      "text": "저 14일 얼리 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4855,7 +4855,7 @@
         "role": "nurse",
         "nurse_id": "CT_39"
       },
-      "text": "14일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 14일(일요일) 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4872,7 +4872,7 @@
         "role": "nurse",
         "nurse_id": "NU_8"
       },
-      "text": "14일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 2월 14일 Late 근무는 빼주실래요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-5.txt",
@@ -4889,7 +4889,7 @@
         "role": "nurse",
         "nurse_id": "NU_21"
       },
-      "text": "15일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "선생님, 15일은 가급적 이브닝 근무에 안 들어가는 쪽으로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4906,7 +4906,7 @@
         "role": "nurse",
         "nurse_id": "CT_33"
       },
-      "text": "16일에는 가능하면 쉬고 싶어요.",
+      "text": "이번 표에 2월 16일(화요일) 휴무 넣고 싶어요. 가능할 때 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4923,7 +4923,7 @@
         "role": "nurse",
         "nurse_id": "TR_42"
       },
-      "text": "16일에는 가능하면 쉬고 싶어요.",
+      "text": "이번 표에 16일 휴무 넣고 싶어요. 가능할 때 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4940,7 +4940,7 @@
         "role": "nurse",
         "nurse_id": "CT_31"
       },
-      "text": "17일에는 가능하면 쉬고 싶어요.",
+      "text": "저 2월 17일(수요일)은 쉬고 싶은데요. 여유가 있으면 휴무로 넣어주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4957,7 +4957,7 @@
         "role": "nurse",
         "nurse_id": "NU_24"
       },
-      "text": "17일에는 가능하면 쉬고 싶어요.",
+      "text": "17일(수요일) 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4974,7 +4974,7 @@
         "role": "nurse",
         "nurse_id": "NU_10"
       },
-      "text": "20일에는 가능하면 쉬고 싶어요.",
+      "text": "20일(토요일) 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -4991,7 +4991,7 @@
         "role": "nurse",
         "nurse_id": "NU_22"
       },
-      "text": "21일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 21일 Late(이브닝) 근무는 빼주실래요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-6.txt",
@@ -5008,7 +5008,7 @@
         "role": "nurse",
         "nurse_id": "HN_4"
       },
-      "text": "22일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "저 2월 22일 Night 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5025,7 +5025,7 @@
         "role": "nurse",
         "nurse_id": "NU_16"
       },
-      "text": "22일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 22일은 가급적 하루 통째로 쉬는 걸로요. 희망 휴무로 적어둘게요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5042,7 +5042,7 @@
         "role": "nurse",
         "nurse_id": "TR_41"
       },
-      "text": "22일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "2월 22일(월요일) 나이트 근무는 안 했으면 좋겠는데요. 여건이 되면 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5059,7 +5059,7 @@
         "role": "nurse",
         "nurse_id": "TR_42"
       },
-      "text": "22일에는 가능하면 얼리(Early) 근무를 피하고 싶어요.",
+      "text": "여유가 있으면 2월 22일(월요일) Early(얼리) 근무는 빼주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5076,7 +5076,7 @@
         "role": "nurse",
         "nurse_id": "CT_38"
       },
-      "text": "23일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "2월 23일(화요일) Night(나이트)만 되도록 피하고 싶어요. 희망 사항으로 남깁니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5093,7 +5093,7 @@
         "role": "nurse",
         "nurse_id": "NU_10"
       },
-      "text": "23일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 23일(화요일) Day(데이) 배정 제외를 희망합니다. 반드시 빼야 하는 건 아닙니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5110,7 +5110,7 @@
         "role": "nurse",
         "nurse_id": "NU_16"
       },
-      "text": "23일에는 가능하면 쉬고 싶어요.",
+      "text": "선생님, 2월 23일(화요일)은 되도록 쉬는 쪽으로 잡아주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5127,7 +5127,7 @@
         "role": "nurse",
         "nurse_id": "NU_22"
       },
-      "text": "23일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "23일 야간만 되도록 피하고 싶어요. 희망 사항으로 남깁니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5144,7 +5144,7 @@
         "role": "nurse",
         "nurse_id": "NU_23"
       },
-      "text": "23일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "저 23일 Late 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5161,7 +5161,7 @@
         "role": "nurse",
         "nurse_id": "NU_9"
       },
-      "text": "23일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "저 2월 23일 이브닝(Late) 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5178,7 +5178,7 @@
         "role": "nurse",
         "nurse_id": "TR_40"
       },
-      "text": "23일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "2월 23일(화요일) 이브닝(Late) 근무는 빼주시면 감사하겠습니다. 필수 조건은 아니에요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5195,7 +5195,7 @@
         "role": "nurse",
         "nurse_id": "TR_44"
       },
-      "text": "23일에는 가능하면 쉬고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 2월 23일(화요일)은 쉬게 해주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5212,7 +5212,7 @@
         "role": "nurse",
         "nurse_id": "TR_48"
       },
-      "text": "23일에는 가능하면 쉬고 싶어요.",
+      "text": "다른 조건에 무리가 없다면 23일은 쉬게 해주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5229,7 +5229,7 @@
         "role": "nurse",
         "nurse_id": "CT_28"
       },
-      "text": "24일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "24일은 가능하면 Day 근무를 피하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5246,7 +5246,7 @@
         "role": "nurse",
         "nurse_id": "HN_2"
       },
-      "text": "24일에는 가능하면 쉬고 싶어요.",
+      "text": "24일 휴무로 신청할게요. 필수는 아니고, 되도록 맞춰주시면 감사하겠습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5263,7 +5263,7 @@
         "role": "nurse",
         "nurse_id": "NU_16"
       },
-      "text": "24일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 24일 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5280,7 +5280,7 @@
         "role": "nurse",
         "nurse_id": "NU_6"
       },
-      "text": "24일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "24일 Late 근무는 가급적 피하는 걸로 신청할게요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5297,7 +5297,7 @@
         "role": "nurse",
         "nurse_id": "TR_43"
       },
-      "text": "24일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 24일 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5314,7 +5314,7 @@
         "role": "nurse",
         "nurse_id": "CT_38"
       },
-      "text": "25일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 25일(목요일) 휴무 희망합니다. 가급적 반영 부탁드립니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5331,7 +5331,7 @@
         "role": "nurse",
         "nurse_id": "HN_2"
       },
-      "text": "25일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "저 25일 Night(나이트) 근무는 가능하면 안 하고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5348,7 +5348,7 @@
         "role": "nurse",
         "nurse_id": "HN_5"
       },
-      "text": "25일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 25일(목요일)은 가급적 하루 통째로 쉬는 걸로요. 희망 휴무로 적어둘게요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5365,7 +5365,7 @@
         "role": "nurse",
         "nurse_id": "NU_11"
       },
-      "text": "25일에는 가능하면 쉬고 싶어요.",
+      "text": "선생님, 2월 25일은 되도록 쉬는 쪽으로 잡아주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5382,7 +5382,7 @@
         "role": "nurse",
         "nurse_id": "NU_22"
       },
-      "text": "25일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "여유가 있으면 25일 Late(이브닝) 근무는 빼주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5399,7 +5399,7 @@
         "role": "nurse",
         "nurse_id": "NU_9"
       },
-      "text": "25일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "25일(목요일) Late만 되도록 피하고 싶어요. 희망 사항으로 남깁니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5416,7 +5416,7 @@
         "role": "nurse",
         "nurse_id": "TR_46"
       },
-      "text": "25일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 25일(목요일) Day(데이) 근무는 가급적 피하는 걸로 신청할게요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5433,7 +5433,7 @@
         "role": "nurse",
         "nurse_id": "CT_30"
       },
-      "text": "26일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "26일 Day 배정 제외를 희망합니다. 반드시 빼야 하는 건 아닙니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5450,7 +5450,7 @@
         "role": "nurse",
         "nurse_id": "CT_36"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "26일은 가능하면 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5467,7 +5467,7 @@
         "role": "nurse",
         "nurse_id": "HN_4"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "근무표 짜실 때 26일(금요일)은 가능하면 비워주실래요? 하루 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5484,7 +5484,7 @@
         "role": "nurse",
         "nurse_id": "NU_11"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "선생님, 26일(금요일)은 되도록 쉬는 쪽으로 잡아주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5501,7 +5501,7 @@
         "role": "nurse",
         "nurse_id": "NU_18"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "저 2월 26일(금요일)은 쉬고 싶은데요. 여유가 있으면 휴무로 넣어주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5518,7 +5518,7 @@
         "role": "nurse",
         "nurse_id": "NU_9"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "이번 표에 2월 26일(금요일) 휴무 넣고 싶어요. 가능할 때 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5535,7 +5535,7 @@
         "role": "nurse",
         "nurse_id": "TR_47"
       },
-      "text": "26일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "26일(금요일) 나이트 근무는 되도록 빼주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5552,7 +5552,7 @@
         "role": "nurse",
         "nurse_id": "TR_48"
       },
-      "text": "26일에는 가능하면 쉬고 싶어요.",
+      "text": "제 희망 휴무는 2월 26일(금요일)입니다. 사정이 허락하면 그날 쉬고 싶습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5569,7 +5569,7 @@
         "role": "nurse",
         "nurse_id": "CT_37"
       },
-      "text": "27일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "근무표에 2월 27일(토요일) Night 근무는 가급적 안 넣어주셨으면 합니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5586,7 +5586,7 @@
         "role": "nurse",
         "nurse_id": "NU_11"
       },
-      "text": "27일에는 가능하면 나이트(Night) 근무를 피하고 싶어요.",
+      "text": "2월 27일 야간 배정 제외를 희망합니다. 반드시 빼야 하는 건 아닙니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5603,7 +5603,7 @@
         "role": "nurse",
         "nurse_id": "NU_14"
       },
-      "text": "27일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "여유가 있으면 2월 27일 데이(Day) 근무는 빼주시면 좋겠어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5620,7 +5620,7 @@
         "role": "nurse",
         "nurse_id": "NU_21"
       },
-      "text": "27일에는 가능하면 쉬고 싶어요.",
+      "text": "근무표 짜실 때 27일은 가능하면 비워주실래요? 하루 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5637,7 +5637,7 @@
         "role": "nurse",
         "nurse_id": "NU_25"
       },
-      "text": "27일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 27일 Day만 되도록 피하고 싶어요. 희망 사항으로 남깁니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5654,7 +5654,7 @@
         "role": "nurse",
         "nurse_id": "NU_7"
       },
-      "text": "27일에는 가능하면 쉬고 싶어요.",
+      "text": "27일 휴무로 신청할게요. 필수는 아니고, 되도록 맞춰주시면 감사하겠습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5671,7 +5671,7 @@
         "role": "nurse",
         "nurse_id": "TR_41"
       },
-      "text": "27일에는 가능하면 쉬고 싶어요.",
+      "text": "제 희망 휴무는 2월 27일(토요일)입니다. 사정이 허락하면 그날 쉬고 싶습니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5688,7 +5688,7 @@
         "role": "nurse",
         "nurse_id": "TR_44"
       },
-      "text": "27일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "27일(토요일) 이브닝 근무는 안 했으면 좋겠는데요. 여건이 되면 반영해주세요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5705,7 +5705,7 @@
         "role": "nurse",
         "nurse_id": "CT_28"
       },
-      "text": "28일에는 가능하면 이브닝(Late) 근무를 피하고 싶어요.",
+      "text": "근무표에 28일 Late 근무는 가급적 안 넣어주셨으면 합니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5722,7 +5722,7 @@
         "role": "nurse",
         "nurse_id": "HN_3"
       },
-      "text": "28일에는 가능하면 쉬고 싶어요.",
+      "text": "2월 28일 하루 쉴 수 있을까요? 여건이 되면 휴무로 부탁드려요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5739,7 +5739,7 @@
         "role": "nurse",
         "nurse_id": "NU_10"
       },
-      "text": "28일에는 가능하면 쉬고 싶어요.",
+      "text": "근무표 짜실 때 2월 28일은 가능하면 비워주실래요? 하루 쉬고 싶어요.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5756,7 +5756,7 @@
         "role": "nurse",
         "nurse_id": "NU_16"
       },
-      "text": "28일에는 가능하면 얼리(Early) 근무를 피하고 싶어요.",
+      "text": "28일 Early만 되도록 피하고 싶어요. 희망 사항으로 남깁니다.",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",
@@ -5773,7 +5773,7 @@
         "role": "nurse",
         "nurse_id": "NU_25"
       },
-      "text": "28일에는 가능하면 데이(Day) 근무를 피하고 싶어요.",
+      "text": "2월 28일 Day(데이) 근무는 되도록 빼주실 수 있을까요?",
       "origin": "inrc2_shift_off_request",
       "source": {
         "path": "INRC2/n050w4/WD-n050w4-7.txt",

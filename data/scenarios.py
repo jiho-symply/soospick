@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from .instances import ROOT, VERSION, SHIFT_LABELS, _registered_path, days_between, load_instance, read_json, work_shifts
 from .normalization import normalize_requests, resolve_requests
+from .wording import date_text, request_text, shift_text
 
 TEMPLATES = [
     {"template_id": "sick_day", "label": "하루 병가", "duration": 1},
@@ -168,20 +169,13 @@ def _compile_scenario(instance, event_specs, seed, initial_expectations):
             if not isinstance(nurse, str) or nurse not in nurses:
                 raise ValueError("Unknown nurse ID")
         speaker = {"role": "nurse", "nurse_id": nurse} if nurse else {"role": "head_nurse"}
-        interval = "%d일" % effective if duration == 1 else "%d~%d일" % (effective, effective + duration - 1)
         parsed = {"request_id": rid, "kind": "unavailability", "nurse_id": nurse,
                   "dates": dates, "shifts": shifts, "strength": "hard"}
-        if template_id == "sick_day":
-            text = ("오늘 몸이 아파 병가가 승인됐어요. 오늘은 모든 근무가 불가능합니다."
-                    if on == effective else "%s 병가가 승인됐어요. 그날은 모든 근무가 불가능합니다." % interval)
-        elif template_id == "sick_multi":
-            text = "%s 병가가 승인됐습니다. 이 기간에는 어떤 근무도 할 수 없습니다." % interval
-        elif template_id == "bereavement":
-            text = "%s 경조사 휴가가 승인됐습니다. 해당 기간 모든 근무가 불가능합니다." % interval
-        elif template_id == "emergency_leave":
-            text = "긴급한 가족 사정으로 %s 휴가가 승인됐어요. 모든 근무에서 제외해주세요." % interval
-        elif template_id == "night_unavailable":
-            text = "%s 나이트는 근무할 수 없어요. 데이나 이브닝은 가능합니다." % interval
+        wording_identity = [instance["instance_id"], seed, rid, template_id, announced, nurse, dates]
+        when = date_text(dates, announced, wording_identity)
+        if template_id in ("sick_day", "sick_multi", "bereavement", "emergency_leave", "night_unavailable"):
+            text = request_text(template_id, wording_identity, when=when,
+                                shift=shift_text("Night", SHIFT_LABELS["Night"], wording_identity))
         elif template_id == "demand_increase":
             shift = spec.get("shift", "Night")
             if not isinstance(shift, str) or shift not in work_shifts(instance):
@@ -191,22 +185,25 @@ def _compile_scenario(instance, event_specs, seed, initial_expectations):
                 raise ValueError("skill must be a source skill ID")
             delta = _integer(spec.get("delta", 1), "delta")
             label = SHIFT_LABELS.get(shift, shift)
-            text = "%s %s(%s) 근무에서 %s 자격을 담당할 최소 인원과 목표 인원을 기존보다 각각 %d명 늘려주세요. 다른 자격의 필요 인원은 유지합니다." % (interval, label, shift, skill, delta)
+            text = request_text(template_id, wording_identity, when=when,
+                                shift=shift_text(shift, label, wording_identity), skill=skill, delta=delta)
             parsed = {"request_id": rid, "kind": "coverage_change", "dates": dates,
                       "shifts": [shift], "skill": skill, "delta": delta}
             spec.update(shift=shift, skill=skill, delta=delta)
         elif template_id == "request_change":
             labels = {s: SHIFT_LABELS.get(s, s) for s in work_shifts(instance)}
-            shifts_text = "/".join(labels[s] for s in old["shifts"])
+            shifts_text = "/".join(shift_text(s, labels[s], [wording_identity, s]) for s in old["shifts"])
             if old["kind"] == "preference":
-                text = "이전 요청 %s를 변경할게요. 새 요청은 %s %s를 가능하면 피하고 싶다는 것입니다. 이전 요청은 대체해주세요." % (target, interval, shifts_text)
+                text = request_text("change_preference", wording_identity, target=target,
+                                    when=when, shifts=shifts_text)
             else:
-                text = "승인된 요청 %s의 변경이 승인됐어요. 이제 %s %s 근무가 불가능합니다. 이전 요청은 대체해주세요." % (target, interval, shifts_text)
+                text = request_text("change_unavailability", wording_identity, target=target,
+                                    when=when, shifts=shifts_text)
             replacement = {"request_id": rid, "kind": old["kind"], "nurse_id": nurse,
                            "dates": dates, "shifts": old["shifts"], "strength": old["strength"]}
             parsed = {"request_id": rid, "kind": "replace", "target_request_id": target, "replacement": replacement}
         else:
-            text = "이전 요청 %s는 취소할게요. 그 요청에 따른 조건을 해제해주세요." % target
+            text = request_text(template_id, wording_identity, target=target)
             parsed = {"request_id": rid, "kind": "cancel", "target_request_id": target}
         message = {"request_id": rid, "received_on": announced, "speaker": speaker, "text": text}
         events.append({"event_id": rid, "announced_on": announced, "origin": "project_extension", "message": message})

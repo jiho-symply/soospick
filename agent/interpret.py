@@ -33,7 +33,7 @@ SYSTEM = """너는 병동 근무 요청 문장을 구조화 레코드로 바꾸�
   - unavailability: 승인된 병가·휴가·근무 불가. nurse_id, dates, shifts, strength "hard".
   - coverage_change: 수간호사의 필요 인원 변경. dates, shifts, skill, delta(늘리면 양수 정수, 줄이면 음수).
   - replace / cancel: 이전 요청의 변경·취소. target_request_id (replace는 replacement 레코드도).
-- dates는 이 달의 일자 정수(예: 3) 또는 YYYY-MM-DD로 쓴다. "오늘", "내일"은 그 요청을 받은 날 기준이다.
+- dates는 이 달의 일자 정수(예: 3) 또는 YYYY-MM-DD로 쓴다. "오늘", "내일", "모레"는 각 요청의 received_on 기준으로 계산한다. "내일부터 사흘간"은 내일부터 연속 3일이며, "11일부터 13일까지"는 양 끝 날짜를 모두 포함한다. 기간은 날짜 목록으로 풀어 쓴다.
 - shifts에는 근무 ID(Early, Day, Late, Night)만 쓴다. 쉬고 싶다·근무에서 빼 달라는 하루 전체 요청은 네 근무를 모두 쓴다.
 - nurse_id: 발화자가 간호사이고 본인 이야기이면 발화자 ID를 쓴다.
 - 근무조나 대상을 정말 정할 수 없을 때만 그 요청을 uncertain에 넣고, 레코드에는 추측한 값을 넣지 않는다."""

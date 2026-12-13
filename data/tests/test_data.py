@@ -204,7 +204,9 @@ class SourceBackedDataTests(unittest.TestCase):
         on_day = get_observation(scenario, '2027-02-10', roster)
         after = get_observation(scenario, '2027-02-15', roster)
         self.assertEqual(len(before['requests']), len(instance['initial_requests']))
-        self.assertIn('11~13일', on_day['new_events'][0]['message']['text'])
+        self.assertTrue(on_day['new_events'][0]['message']['text'])
+        self.assertEqual(load_expectations(scenario)['events']['E001']['requests'][0]['dates'],
+                         ['2027-02-11', '2027-02-12', '2027-02-13'])
         self.assertEqual(len(after['requests']), len(instance['initial_requests']) + 1)
         self.assertEqual(after['new_events'], [])
         combined = generate_scenario(self.instance['instance_id'], [{'template_id': 'sick_day', 'on_day': 11}, {'template_id': 'demand_increase', 'on_day': 11}], 42)
