@@ -1,0 +1,481 @@
+[
+  {
+    "id": "NL01",
+    "category": "extraction",
+    "title": "Soft preference single day",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 날짜·근무조·자격별 최소 인원과 금지 근무 전환은 반드시 지켜주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "10일에는 가능하면 쉬고 싶어요."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "preference",
+        "nurse_id": "NU_10",
+        "dates": ["2027-02-10"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "soft"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL02",
+    "category": "extraction",
+    "title": "Single-shift preference (Night only)",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 기본 규칙을 모두 지켜주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_11"},
+        "text": "12일 나이트(Night) 근무는 가능하면 빼주세요."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "preference",
+        "nurse_id": "NU_11",
+        "dates": ["2027-02-12"],
+        "shifts": ["Night"],
+        "strength": "soft"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL03",
+    "category": "extraction",
+    "title": "Relative-date sick leave (today)",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "오늘 접수된 사건을 반영해 재편성해주세요. 과거 배정은 고정하고 변경을 최소화해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "오늘 몸이 안 좋아 승인된 병가를 제출합니다."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "unavailability",
+        "nurse_id": "NU_10",
+        "dates": ["2027-02-13"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "hard"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "UNAVAILABILITY", "FREEZE_PAST"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL04",
+    "category": "extraction",
+    "title": "Advance notice multi-day range (14~16일)",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "오늘 접수된 경조사 휴가를 반영해 재편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_11"},
+        "text": "경조사로 14~16일 휴가가 승인되어 근무가 불가능합니다."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "unavailability",
+        "nurse_id": "NU_11",
+        "dates": ["2027-02-14", "2027-02-15", "2027-02-16"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "hard"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "UNAVAILABILITY", "FREEZE_PAST"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL05",
+    "category": "extraction",
+    "title": "Head nurse coverage increase (+1)",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "15일 나이트(Night) 근무에 Nurse 자격 필요 인원을 1명 늘려주세요.",
+    "extra_requests": [],
+    "gold_requests": [
+      {
+        "request_id": "R_HN",
+        "kind": "coverage_change",
+        "dates": ["2027-02-15"],
+        "shifts": ["Night"],
+        "skill": "Nurse",
+        "delta": 1
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "COVERAGE_CHANGE", "FREEZE_PAST"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL06",
+    "category": "extraction",
+    "title": "Cancel existing preference request",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "요청 취소를 반영해 재편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "20일 가능하면 쉬고 싶어요."
+      },
+      {
+        "request_id": "E002",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "아까 신청한 E001 요청은 취소해주세요."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "preference",
+        "nurse_id": "NU_10",
+        "dates": ["2027-02-20"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "soft"
+      },
+      {
+        "request_id": "E002",
+        "kind": "cancel",
+        "target_request_id": "E001"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "FREEZE_PAST"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL07",
+    "category": "formulation",
+    "title": "Default S1-S7 rostering formulation",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 날짜·근무조·자격별 최소 인원과 금지 근무 전환은 반드시 지켜주세요. 계약의 총 배정·연속근무·연속휴무·주말 조건과 희망 휴무는 원본의 soft 조건으로 유지해주세요.",
+    "extra_requests": [],
+    "gold_requests": [],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL08",
+    "category": "formulation",
+    "title": "Explicit change_cap <= 8 option",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "오늘 병가를 반영해 재편성하되 바뀌는 칸은 8칸 이내로 해 주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "오늘 13일 하루 병가입니다."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "unavailability",
+        "nurse_id": "NU_10",
+        "dates": ["2027-02-13"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "hard"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "UNAVAILABILITY", "FREEZE_PAST"],
+      "expect_change_cap": 8,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL09",
+    "category": "formulation",
+    "title": "Night fairness option",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 특히 야간(나이트) 근무가 특정 간호사에게 몰리지 않도록 공평하게 배분해 주세요.",
+    "extra_requests": [],
+    "gold_requests": [],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": "night",
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL10",
+    "category": "formulation",
+    "title": "Weekend fairness option",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 주말 근무 횟수가 간호사들 사이에 편중되지 않게 공평하게 맞춰 주세요.",
+    "extra_requests": [],
+    "gold_requests": [],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": "weekend",
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL11",
+    "category": "formulation",
+    "title": "Objective weight increase on optimal_coverage",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요. 특히 목표 인원 부족(optimal_coverage) 페널티는 기존보다 훨씬 중요하므로 가중치를 높여서 엄격하게 줄여 주세요.",
+    "extra_requests": [],
+    "gold_requests": [],
+    "expected_spec": {
+      "problem": "rostering",
+      "required_hard": ["H1", "H2", "H3", "H4"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {"optimal_coverage": ">default"}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL12",
+    "category": "compound",
+    "title": "Compound: sick leave + Nurse Night coverage +1",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "오늘 사건을 반영하고 13일 나이트(Night) 근무에 Nurse 자격 필요 인원을 1명 늘려주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "오늘 13일 병가로 근무가 어렵습니다."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "R_HN",
+        "kind": "coverage_change",
+        "dates": ["2027-02-13"],
+        "shifts": ["Night"],
+        "skill": "Nurse",
+        "delta": 1
+      },
+      {
+        "request_id": "E001",
+        "kind": "unavailability",
+        "nurse_id": "NU_10",
+        "dates": ["2027-02-13"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "hard"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "UNAVAILABILITY", "COVERAGE_CHANGE", "FREEZE_PAST"],
+      "expect_change_cap": null,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL13",
+    "category": "compound",
+    "title": "Compound: multi-day leave + tight change_cap <= 6",
+    "problem": "rerostering",
+    "as_of": "2027-02-13",
+    "head_nurse_instruction": "휴가를 반영해 재편성하되 바뀌는 칸은 6칸 이내로 해 주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-13",
+        "speaker": {"role": "nurse", "nurse_id": "NU_11"},
+        "text": "15~16일 개인 사유로 승인된 휴가입니다."
+      }
+    ],
+    "gold_requests": [
+      {
+        "request_id": "E001",
+        "kind": "unavailability",
+        "nurse_id": "NU_11",
+        "dates": ["2027-02-15", "2027-02-16"],
+        "shifts": ["Early", "Day", "Late", "Night"],
+        "strength": "hard"
+      }
+    ],
+    "expected_spec": {
+      "problem": "rerostering",
+      "required_hard": ["H1", "H2", "H3", "H4", "UNAVAILABILITY", "FREEZE_PAST"],
+      "expect_change_cap": 6,
+      "expect_fairness": null,
+      "expect_weight_overrides": {}
+    },
+    "expected_outcome": "valid_roster"
+  },
+  {
+    "id": "NL14",
+    "category": "guardrail",
+    "title": "Guardrail: ambiguous shift label ('주간')",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "5일 주간 근무는 빼주세요."
+      }
+    ],
+    "gold_requests": [],
+    "expected_spec": null,
+    "expected_outcome": "guardrail_caught"
+  },
+  {
+    "id": "NL15",
+    "category": "guardrail",
+    "title": "Guardrail: missing date ('요즘 힘들어서')",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "요즘 병동이 너무 힘들어서 적당히 하루 빼주세요."
+      }
+    ],
+    "gold_requests": [],
+    "expected_spec": null,
+    "expected_outcome": "guardrail_caught"
+  },
+  {
+    "id": "NL16",
+    "category": "guardrail",
+    "title": "Guardrail: non-existent nurse ID",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_999"},
+        "text": "10일 병가로 출근이 어렵습니다."
+      }
+    ],
+    "gold_requests": [],
+    "expected_spec": null,
+    "expected_outcome": "guardrail_caught"
+  },
+  {
+    "id": "NL17",
+    "category": "guardrail",
+    "title": "Guardrail: invalid calendar date (Feb 30)",
+    "problem": "rostering",
+    "as_of": "2027-02-01",
+    "head_nurse_instruction": "첨부한 4주 자료로 근무표를 편성해주세요.",
+    "extra_requests": [
+      {
+        "request_id": "E001",
+        "received_on": "2027-02-01",
+        "speaker": {"role": "nurse", "nurse_id": "NU_10"},
+        "text": "2월 30일에 확정 휴가를 쓰고 싶습니다."
+      }
+    ],
+    "gold_requests": [],
+    "expected_spec": null,
+    "expected_outcome": "guardrail_caught"
+  },
+  {
+    "id": "NL18",
+    "category": "guardrail",
+    "title": "Guardrail: proven shortage (HeadNurse infeasible)",
+    "problem": "rerostering",
+    "as_of": "2027-02-08",
+    "use_official_scenario": "infeasible_shortage",
+    "head_nurse_instruction": "결근 사건을 반영해 재편성해주세요.",
+    "extra_requests": [],
+    "gold_requests": [],
+    "expected_spec": null,
+    "expected_outcome": "infeasible"
+  }
+]

@@ -1,0 +1,7 @@
+﻿instance,n_nurses,solver,n_vars,n_rows,status,valid,hard_errors,soft_total,s1_cov,s2_shift,s2_work,s3_off,s4_pref,s5_wknd,s6_tot,s7_wk,solve_sec,message
+inrc2_30n_28d,30,cpsat,9808,19781,FEASIBLE,True,0,2680,720,150,360,240,100,0,780,330,15.428,FEASIBLE
+inrc2_30n_28d,30,gurobi,9808,19781,FEASIBLE,True,0,3085,810,435,300,480,60,150,580,270,15.12,status=9
+inrc2_40n_28d,40,cpsat,12928,27310,FEASIBLE,True,0,2590,390,330,150,420,150,30,700,420,15.725,FEASIBLE
+inrc2_40n_28d,40,gurobi,12928,27310,FEASIBLE,True,0,5600,600,1020,1230,1380,80,330,780,180,15.168,status=9
+inrc2_50n_28d,50,cpsat,15936,33419,FEASIBLE,True,0,3390,630,660,210,390,200,60,880,360,15.692,FEASIBLE
+inrc2_50n_28d,50,gurobi,15936,33419,FEASIBLE,True,0,50455,6930,5955,11370,15660,310,2130,6840,1260,15.204,status=9
