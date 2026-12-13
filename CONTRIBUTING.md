@@ -23,13 +23,18 @@
 - 고치기 전에 팀 채팅에 알립니다.
 - 필요한 줄만 추가하거나 고칩니다. 다른 사람이 쓴 줄은 지우지 않습니다.
 - `requirements.txt`: 새 라이브러리를 쓰면 자기 구역 주석 아래에 이름을 추가합니다. 버전은 꼭 필요할 때만 적습니다.
+  - **import를 추가한 커밋에 `requirements.txt` 수정도 같이 넣습니다.** 함수 안에서만 import해도 마찬가지입니다.
+  - 빠뜨리면 다른 사람 PC에서 import가 실패하거나, 테스트가 조용히 건너뛰어져 결과가 달라집니다.
+  - 무거워서 기본 설치에서 뺄 라이브러리는 자기 폴더에 따로 `requirements-*.txt`를 두고, 여기에 그 파일을 주석으로 적습니다.
 - `.env.sample`: 새 환경변수가 생기면 **이름만** 추가합니다. 값은 비워 둡니다.
 
 ## 3. git 순서
 
 ```bash
 git pull                     # 작업 시작 전 항상 최신 받기
+pip install -r requirements.txt   # 다른 사람이 추가한 라이브러리 받기
 # ... 자기 폴더에서 작업 ...
+# 새 라이브러리를 import했다면 requirements.txt에도 추가
 git add <내 폴더>             # git add . 대신 내 폴더만 지정
 git commit -m "data: 샘플 인스턴스 추가"
 git pull --rebase            # push 직전에 다시 최신 받기

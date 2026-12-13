@@ -186,6 +186,22 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(check_spec(heavier, problem="rerostering", instance=inst, active=active,
                                     instructions=["기존 표는 최대한 적게 바꿔 주세요."]), [])
 
+    def test_quote_may_cite_several_instructions(self):
+        from agent.spec import Fairness
+        inst = get_observation(case_of("single_sick")[0], "2027-02-01")["instance"]
+        ins = ["주말 근무도 특정 간호사에게 몰리지 않게 고르게 나눠 주세요.", "나이트 근무가 한 사람에게 몰리지 않게 해 주세요."]
+
+        def errors(quote):
+            spec = default_spec(inst, "rostering", [])
+            spec.options.fairness = Fairness(target="both", weight=10, quote=quote)
+            return check_spec(spec, problem="rostering", instance=inst, active=[], instructions=ins)
+
+        # the LLM copies the bullet list it was shown: one phrase per line, each verbatim
+        self.assertEqual(errors(ins[0] + "\n- " + ins[1]), [])
+        self.assertEqual(errors("나이트 근무가 한 사람에게 몰리지 않게"), [])
+        self.assertTrue(errors(ins[0] + "\n- 나이트는 전부 간호사1에게"))     # one invented line
+        self.assertTrue(errors("나눠 주세요. 나이트 근무가"))                   # spans two instructions
+
     def test_realistic_model_balanced(self):
         from demo.ward import build_ward
         inst, _ = build_ward({"책임": 2, "일반": 6, "보조": 2})

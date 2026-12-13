@@ -37,6 +37,8 @@ def get_llm():
         kwargs["thinking_level"] = os.environ["LLM_THINKING"]
     if os.getenv("LLM_REASONING") and provider == "openai":        # low / medium / high
         kwargs["reasoning_effort"] = os.environ["LLM_REASONING"]
+    if provider == "openai":   # some Windows setups fail to decode zstd responses; ask for gzip instead
+        kwargs["default_headers"] = {"Accept-Encoding": "gzip, deflate"}
     if key:
         kwargs["google_api_key" if provider == "google_genai" else "api_key"] = key
     return init_chat_model(model, model_provider=provider, **kwargs)

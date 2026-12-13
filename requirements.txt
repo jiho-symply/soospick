@@ -24,9 +24,12 @@ ortools
 
 # --- RAG (rag/, RAG 담당) ---
 # 아직 미정. 사용할 라이브러리를 정하면 여기에 추가
+scipy      # rag/evaluate_policy_coverage.py (정책 반영 재현 MILP), bench RAG 테스트
+# 밀집 검색(sentence-transformers)은 선택: rag/requirements-dense.txt
 
 # --- 벤치마크 (bench/, 벤치마크 담당) ---
 tabulate   # 결과표 출력 (pandas to_markdown)
+matplotlib # 결과 그림 (bench/plot_results.py)
 
 # --- 시연 (demo/, 에이전트 담당) ---
 gradio

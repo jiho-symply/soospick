@@ -119,12 +119,48 @@ footer, footer a, footer button {
   font-size: 15px !important; padding: 8px 12px !important; background: transparent !important;
   border: 0 !important; box-shadow: none !important; }
 .gradio-container .prompt-bar .send {
+  font-size: 14px !important; line-height: 1.4;
   background: #f97316 !important; color: #fff !important; border: none !important; border-radius: 8px !important;
-  height: 36px !important; min-height: 36px !important; padding: 0 16px !important; }
+  height: 36px !important; min-height: 36px !important; padding: 0 16px !important; white-space: nowrap !important;
+  flex-shrink: 0 !important; }
 .gradio-container .prompt-bar .send:hover { background: #ea580c !important; }
+.gradio-container .prompt-bar .send:disabled { background: #d4d4d8 !important; color: #fff !important; cursor: not-allowed; }
+/* Answer bar under the chat: grey until the agent asks something, then ringed in orange.
+   The class sits on two nested divs; only the outer one draws the frame. */
+.gradio-container .reply-bar:has(:is(textarea, input):disabled) { background: #f4f4f5 !important; box-shadow: none !important; }
+.gradio-container .reply-bar:has(:is(textarea, input):not(:disabled)) {
+  border-color: #f97316 !important; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important; }
+.gradio-container .prompt-bar.reply-bar .reply-bar.prompt-bar {
+  border: 0 !important; box-shadow: none !important; background: transparent !important; }
+
+/* Keep message text compact without enlarging the smaller progress labels. */
+.bubble-wrap .message-content .chatbot.prose { font-size: 14px; }
+.bubble-wrap .message-content .chatbot.prose :is(p, li) { font-size: inherit; line-height: 1.55; }
+
+/* Only the request list uses shorter rows. Wrapped requests still grow naturally. */
+.request-queue .virtual-row, .request-queue .body-cell .cell-wrap { min-height: 34px; }
+.request-queue .body-cell .cell-wrap { padding-bottom: 5px; }
+.solver-settings .wrap-inner { padding-block: 2px; }
+.solver-settings input[type="number"] { height: 34px; padding-block: 6px; }
 
 /* Keep text inside cards off the card edges. */
 .gradio-container .placeholder-content { padding: 0 28px !important; }                 /* empty chat hint */
+.schedule-chat .bubble-wrap:has(.placeholder-content) { padding-top: 0; }
+.schedule-chat .placeholder-content { justify-content: center; align-items: center; }
+.schedule-chat .placeholder { margin-inline: auto; text-align: center; word-break: keep-all; }
+.schedule-chat .placeholder strong { white-space: nowrap; }
+@media (max-width: 450px) {
+  .schedule-chat:has(.placeholder-content) { min-height: 268px; }
+}
+.schedule-chat .placeholder .prose ul {
+  width: fit-content; max-width: 100%; box-sizing: border-box;
+  margin: 0 auto; padding: 0 0 0 1.25em; list-style: disc outside;
+}
+.schedule-chat .placeholder .prose li {
+  margin: 0; padding: 0 0 0 .2em; line-height: 1.6; text-align: left;
+}
+.schedule-chat .placeholder .prose li + li { margin-top: 8px; }
+.schedule-chat .placeholder .prose li::marker { color: var(--pine, #43665c); }
 .gradio-container .table-container .header-row { padding: 6px 10px 2px !important; }   /* table titles */
 
 /* Ward box: headcount inputs as one slim line ("책임 [2] 일반 [6] 보조 [2] [병동 다시 만들기]"). */

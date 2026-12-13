@@ -50,7 +50,8 @@ _SESSIONS: dict[str, dict[tuple, list[dict]]] = {}
 
 
 def _key(raw: dict) -> tuple:
-    return raw["request_id"], raw["received_on"], raw["text"]
+    speaker = raw.get("speaker") or {}
+    return raw["request_id"], raw["received_on"], raw["text"], speaker.get("role"), speaker.get("nurse_id")
 
 
 def default_solver() -> str:
@@ -61,7 +62,8 @@ def default_solver() -> str:
 class State(TypedDict, total=False):
     observation: dict
     mode: str                     # "bench" or "demo"
-    keep_memory: bool             # demo: keep interpretations when stage 1 is run again
+    memory: dict                  # accepted records by raw ID, scoped to this run/session
+    default_solver: str
     use_rag: bool
     max_retries: int
     time_limit: float
@@ -114,17 +116,18 @@ def _reroster_args(state) -> dict:
 
 
 # --------------------------------------------------------------------------- nodes
+def _instructions(raws: list[dict]) -> list[str]:
+    return [text for r in raws if (r.get("speaker") or {}).get("role") == "head_nurse"
+            for text in [r["text"], *(qa["answer"] for qa in r.get("clarifications", []))]]
+
+
 def intake(state: State) -> dict:
-    obs, inst = _obs(state)
+    obs, _ = _obs(state)
     problem = "rerostering" if obs.get("current_roster") else "rostering"
-    iid = inst["instance_id"]
-    if problem == "rostering" and not state.get("keep_memory"):
-        _SESSIONS[iid] = {}
-    memory = _SESSIONS.setdefault(iid, {})
     raws = obs["requests"]
     return {"problem": problem,
-            "pending": [r for r in raws if _key(r) not in memory],
-            "instructions": [r["text"] for r in raws if (r.get("speaker") or {}).get("role") == "head_nurse"],
+            "pending": [r for r in raws if r["request_id"] not in state["memory"]],
+            "instructions": _instructions(raws),
             "attempts": {}, "feedback": {}, "dropped": [], "knowledge_ids": [], "code": "ok"}
 
 
@@ -134,8 +137,12 @@ def interpret(state: State) -> dict:
         return {"code": "fail", "status": "error",
                 "message": state.get("message") or "요청 해석이 재시도 상한을 넘었습니다."}
     pending = state["pending"]
+    questions = {}
+    if state["mode"] == "demo":
+        questions = {r["request_id"]: q for r in pending if (q := checks.demo_ambiguity(r))}
+        pending = [r for r in pending if r["request_id"] not in questions]
     if not pending:
-        return {"code": "ok", "drafts": [], "uncertain": {}, "failed": {}}
+        return {"code": "ok", "drafts": [], "uncertain": questions, "failed": {}}
     _, inst = _obs(state)
     out = {"tool_calls": []}
     knowledge = evidence.NO_KNOWLEDGE
@@ -143,16 +150,20 @@ def interpret(state: State) -> dict:
         knowledge, ids = evidence.interpretation_context(pending)
         out["tool_calls"] = ["rag_retrieve"]
         out["knowledge_ids"] = list(dict.fromkeys(state["knowledge_ids"] + ids))
-    res = interpret_llm(get_llm(), pending, inst, knowledge, state.get("feedback") or {})
+    try:
+        res = interpret_llm(get_llm(), pending, inst, knowledge, state.get("feedback") or {})
+    except Exception as e:  # model setup and batch-level errors
+        return {**out, "code": "fail", "status": "error", "message": f"LLM 호출 실패: {type(e).__name__}: {e}"[:300]}
     out.update(_usage(res["usage"]), retries=res["retries"])
     if res.get("error"):
         return {**out, "code": "fail", "status": "error", "message": f"LLM 호출 실패: {res['error']}"}
-    return {**out, "code": "ok", "drafts": res["drafts"], "uncertain": res["uncertain"], "failed": res["failed"]}
+    return {**out, "code": "ok", "drafts": res["drafts"], "uncertain": {**questions, **res["uncertain"]},
+            "failed": res["failed"]}
 
 
 def check_requests(state: State) -> dict:
     obs, inst = _obs(state)
-    memory = _SESSIONS[inst["instance_id"]]
+    memory = dict(state["memory"])
     raw_by_id = {r["request_id"]: r for r in state["pending"]}
     groups = defaultdict(list)
     for d in state.get("drafts") or []:
@@ -167,12 +178,20 @@ def check_requests(state: State) -> dict:
             problems[rid] = ("UNCLEAR", [state["uncertain"][rid]])
         else:
             status, records, msgs = checks.check_drafts(raw, groups[rid], inst)
-            if status == "ok":
-                memory[_key(raw)] = records
+            if status == "ok" and state["mode"] == "demo" and state["problem"] == "rerostering" and any(
+                date < obs["as_of"] for record in records
+                for date in record.get("replacement", record).get("dates", [])
+            ):
+                problems[rid] = ("UNCLEAR", [f"기준일 전 근무는 고정돼 있습니다. {obs['as_of']}부터 어느 날로 바꿀까요?"])
+            elif status == "ok":
+                memory[rid] = records
                 new_records += records
+            elif state["mode"] == "demo" and (question := checks.demo_question(msgs, inst)):
+                problems[rid] = ("UNCLEAR", [question])
             else:
-                problems[rid] = (status, msgs)
-    out = {"tool_calls": ["normalize_requests"], "new_records": (state.get("new_records") or []) + new_records}
+                problems[rid] = ("INVALID", msgs)
+    out = {"memory": memory, "tool_calls": ["normalize_requests"],
+           "new_records": (state.get("new_records") or []) + new_records}
     attempts = dict(state["attempts"])
     if problems:
         n = attempts.get("interpret", 0)
@@ -185,20 +204,20 @@ def check_requests(state: State) -> dict:
             attempts["interpret"] = n + 1
             return {**out, "code": "INVALID", "pending": pending, "feedback": feedback,
                     "attempts": attempts, "retries": 1}
-        # retry limit: leave out soft wishes, stop on anything hard
+        # Only the non-interactive benchmark may leave out soft wishes.
         hard, dropped = [], list(state["dropped"])
         for rid, (_, msgs) in problems.items():
-            if checks.droppable(groups[rid]):
-                memory[_key(raw_by_id[rid])] = []
+            if state["mode"] == "bench" and checks.droppable(groups[rid]):
+                memory[rid] = []
                 dropped.append(rid)
             else:
                 hard.append(f"{rid}({'; '.join(msgs)[:120]})")
         if hard:
             attempts["interpret"] = n + 1
             return {**out, "code": "INVALID", "attempts": attempts, "pending": [], "dropped": dropped,
-                    "message": "필수 요청을 해석하지 못했습니다: " + ", ".join(hard)}
+                    "message": "요청을 해석하지 못했습니다: " + ", ".join(hard)}
         out["dropped"] = dropped
-    records = [rec for raw in obs["requests"] for rec in memory.get(_key(raw), [])]
+    records = [rec for raw in obs["requests"] for rec in memory[raw["request_id"]]]
     try:
         active = resolve_requests(records)
     except ValueError as e:
@@ -217,9 +236,20 @@ def clarify(state: State) -> dict:
         attempts["interpret"] = state["max_retries"] + 1
         return {"attempts": attempts, "message": "되묻기 상한(2회)을 넘었습니다."}
     answers = interrupt({"type": "clarify", "questions": state["questions"]})
-    feedback = {rid: [f"질문: {q}", f"수간호사 답변: {(answers or {}).get(rid, '')}"]
-                for rid, q in state["questions"].items()}
-    return {"attempts": attempts, "feedback": {**state["feedback"], **feedback}, "retries": 1}
+    # Keep the complete exchange with its raw request, independent of validation retries.
+    updated = {}
+    feedback = dict(state["feedback"])
+    for raw in state["pending"]:
+        rid = raw["request_id"]
+        if rid in state["questions"] and (answer := (answers or {}).get(rid)):
+            qa = {"question": state["questions"][rid], "answer": answer}
+            updated[rid] = dict(raw, clarifications=[*raw.get("clarifications", []), qa])
+            feedback.pop(rid, None)
+    obs = state["observation"]
+    requests = [updated.get(r["request_id"], r) for r in obs["requests"]]
+    return {"attempts": attempts, "feedback": feedback, "questions": {}, "retries": 1,
+            "observation": dict(obs, requests=requests), "instructions": _instructions(requests),
+            "pending": [updated.get(r["request_id"], r) for r in state["pending"]]}
 
 
 def compose_model(state: State) -> dict:
@@ -239,7 +269,7 @@ def compose_model(state: State) -> dict:
     try:
         res = compose(get_llm(), problem=problem, active=active, dropped=state["dropped"],
                       instructions=state["instructions"], default=default_spec(inst, problem, active),
-                      default_solver=default_solver(), knowledge=knowledge,
+                      default_solver=state["default_solver"], knowledge=knowledge,
                       feedback=state.get("compose_feedback") or [])
     except Exception as e:  # noqa: BLE001 - provider errors after client retries
         return {**out, "code": "fail", "status": "error", "message": f"LLM 호출 실패: {type(e).__name__}: {e}"[:300]}
@@ -251,12 +281,14 @@ def check_model(state: State) -> dict:
     call = state.get("tool_call")
     errors, spec, solver = [], None, None
     if not call:
-        errors.append("solve_roster 도구 호출이 없습니다.")
+        errors.append("올바른 solve_roster 도구 호출이 정확히 한 개 필요합니다.")
     elif call.get("name") != "solve_roster":
         errors.append(f"허용되지 않은 도구입니다: {call.get('name')!r}. solve_roster만 쓸 수 있습니다.")
+    elif not isinstance(call.get("args"), dict) or not isinstance(call["args"].get("spec"), dict):
+        errors.append("solve_roster의 args와 args.spec은 JSON 객체여야 합니다.")
     else:
-        args = call.get("args") or {}
-        solver = args.get("solver") or default_solver()
+        args = call["args"]
+        solver = args.get("solver") or state["default_solver"]
         if solver not in SOLVERS:
             errors.append(f"solver는 {list(SOLVERS)} 중 하나여야 합니다.")
         try:
@@ -378,8 +410,8 @@ def _bench_app():
 
 
 def initial_state(observation: dict, *, mode: str, use_rag: bool, max_retries: int, time_limit: float,
-                  keep_memory: bool = False) -> dict:
-    return {"observation": observation, "mode": mode, "keep_memory": keep_memory,
+                  memory: dict | None = None, solver: str | None = None) -> dict:
+    return {"observation": observation, "mode": mode, "memory": memory or {}, "default_solver": solver or default_solver(),
             "use_rag": use_rag, "max_retries": int(max_retries),
             "time_limit": float(time_limit), "tool_calls": [], "retries": 0, "llm_calls": 0,
             "tokens_in": 0, "tokens_out": 0}
@@ -388,10 +420,10 @@ def initial_state(observation: dict, *, mode: str, use_rag: bool, max_retries: i
 def to_result(state: dict, elapsed: float) -> StageResult:
     status = state.get("status") or "error"
     obs = state["observation"]
-    memory = _SESSIONS.get(obs["instance"]["instance_id"], {})
+    memory = state.get("memory", {})
     parsed = state.get("records")
     if parsed is None:          # stopped before every request was accepted: report what was
-        parsed = [rec for raw in obs["requests"] for rec in memory.get(_key(raw), [])]
+        parsed = [rec for raw in obs["requests"] for rec in memory.get(raw["request_id"], [])]
     price_in = float(os.getenv("LLM_PRICE_IN_PER_M", "0"))
     price_out = float(os.getenv("LLM_PRICE_OUT_PER_M", "0"))
     tin, tout = state.get("tokens_in", 0), state.get("tokens_out", 0)
@@ -408,12 +440,18 @@ def run_agent(observation: dict, gold_requests=None, time_limit: float = 15.0, *
     """Benchmark runner (bench/run_bench.py RunnerFn). gold_requests is never used."""
     del gold_requests
     t0 = time.perf_counter()
-    state = initial_state(observation, mode="bench", use_rag=use_rag, max_retries=max_retries, time_limit=time_limit)
+    iid = observation["instance"]["instance_id"]
+    previous = _SESSIONS.get(iid, {}) if observation.get("current_roster") else {}
+    memory = {r["request_id"]: previous[_key(r)] for r in observation["requests"] if _key(r) in previous}
+    state = initial_state(observation, mode="bench", use_rag=use_rag, max_retries=max_retries,
+                          time_limit=time_limit, memory=memory)
     try:
         out = _bench_app().invoke(state, {"recursion_limit": 60})
     except Exception as e:  # noqa: BLE001 - report, never crash the benchmark
         state.update(status="error", message=f"{type(e).__name__}: {e}"[:500])
         return to_result(state, time.perf_counter() - t0)
+    _SESSIONS[iid] = {_key(r): out["memory"][r["request_id"]] for r in observation["requests"]
+                      if r["request_id"] in out["memory"]}
     return to_result(out, time.perf_counter() - t0)
 
 

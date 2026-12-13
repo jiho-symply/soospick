@@ -50,6 +50,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+- 새 라이브러리를 쓰면 같은 커밋에서 `requirements.txt` 자기 구역에 이름을 추가합니다(`CONTRIBUTING.md` 2절).
+
 - 환경변수: `.env.sample`을 복사해 `.env`를 만들고 값을 채웁니다. `.env`는 git에 올라가지 않습니다.
 - 솔버 라이선스:
   - Gurobi와 CPLEX는 pip 설치만 하면 크기 제한판으로 동작합니다.

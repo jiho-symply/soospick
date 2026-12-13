@@ -113,6 +113,10 @@ def info_md(v: dict | None) -> str:
         lines.append(f"**독립 검증** 필수 위반 0 · soft 비용 {fmt(rv.get('soft_total'))}"
                      + (f" · 바뀐 칸 {rv['changes_from_base']}" if rv.get("changes_from_base") is not None else "")
                      + f" · 나이트 편차 {fmt(rv.get('night_std'))} · 주말 편차 {fmt(rv.get('weekend_std'))}")
+        if rv.get("max_consec_night") is not None:
+            lines.append(f"**현실 근무 지표** 최대 연속 나이트 {rv['max_consec_night']} · 나이트→휴무 1일→얼리·데이 "
+                         f"{rv['n_1off_ed_count']}회 · 나이트 횟수 차(최다−최소) {fmt(rv.get('night_spread'))} · "
+                         f"하루짜리 휴무 {rv['one_day_off_count']}회")
     elif rv:
         lines.append(f"**독립 검증** 실패: {rv.get('errors')}")
     if v.get("dropped"):

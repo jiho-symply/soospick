@@ -7,7 +7,7 @@
 ## 실행 (레포 최상위 폴더에서)
 
 ```powershell
-python -m unittest agent.tests.test_pipeline -v      # API 없이 흐름·규약 점검
+python -m unittest discover -s agent/tests -v        # API 없이 파이프라인과 데모의 되묻기·승인 점검
 python -m agent.pipeline                             # PIPELINE.md의 흐름도(Mermaid) 출력
 python -m bench.run_bench --runners agent --instances inrc2_30n_28d --scenarios single_sick --seeds 42
 ```

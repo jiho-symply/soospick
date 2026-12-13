@@ -74,15 +74,17 @@ def summarize(node: str, s: dict, r: dict | None, interrupts: list) -> str:
     if node == "compose_model":
         if code == "fail":
             return r.get("message", "실패")[:160]
-        args = (r.get("tool_call") or {}).get("args") or {}
-        spec = args.get("spec") or {}
+        args = (r.get("tool_call") or {}).get("args")
+        if not isinstance(args, dict) or not isinstance(args.get("spec"), dict):
+            return "도구 호출 형식 확인 필요" + _tokens(r)
+        spec = args["spec"]
         try:
             base = default_spec(s["observation"]["instance"], s["problem"], s.get("active") or []).objective
             changed = [f"{k} {base.get(k)}→{w}" for k, w in (spec.get("objective") or {}).items() if base.get(k) != w]
         except Exception:  # noqa: BLE001 - a malformed call is reported by the next step
             changed = []
         opts = [k for k, v in (spec.get("options") or {}).items() if v]
-        bits = [f"solve_roster 호출 · 솔버 {args.get('solver') or P.default_solver()}",
+        bits = [f"solve_roster 호출 · 솔버 {args.get('solver') or s.get('default_solver')}",
                 "가중치 " + (", ".join(changed[:4]) if changed else "기본값")]
         if opts:
             bits.append("선택 요소 " + ", ".join(opts))

@@ -8,7 +8,6 @@ stay frozen. Every adopted roster is kept as a version, so any two can be compar
 """
 from __future__ import annotations
 
-import os
 import uuid
 from datetime import date, timedelta
 
@@ -23,23 +22,24 @@ from data.instances import days_between
 from .progress import Tracker, run_live
 from .views import REQ_COLS, fmt, info_md, requests_rows, roster_html
 from .ward import END, START, build_ward, observe, replan_suggestions, suggestions, type_of, ward_md
+from .winter import market_enabled
 
 APP = P.build_graph(InMemorySaver())
 DEFAULT = {"책임": 2, "일반": 6, "보조": 2}
 AS_OF0 = "2027-02-08"
 QUEUE_COLS = ["#", "보내는 사람", "요청"]
-BOX_ADD = ("요청", "요청을 쓰고 Enter → 목록에 추가")
-BOX_ANSWER = ("되묻기 답변", "답을 쓰고 Enter → 다시 해석")
+ASK_HINT = "요청을 쓰고 Enter → 목록에 추가"
+REPLY_HINT = ("현재 질문에 답하고 Enter", "되묻기 질문이 오면 여기에 답합니다")
 CAND, NONE = "승인 대기 안", "없음"
 FIRST_REPLAN = (date.fromisoformat(START) + timedelta(days=1)).isoformat()
 
 
 def new_session(inst: dict | None, note: str = "") -> dict:
-    if inst is not None:                         # own ID per session: interpretation memory is per instance
+    if inst is not None:
         inst = dict(inst, instance_id=f"demo_ward_{uuid.uuid4().hex[:8]}")
     return {"inst": inst, "note": note, "roster": None, "as_of": None, "pick": AS_OF0,
             "extras": [], "pending": [], "n": 0, "versions": [], "candidate": None,
-            "thread": None, "waiting": None, "values": None, "compare": None,
+            "thread": None, "waiting": None, "values": None, "compare": None, "memory": {}, "answers": {},
             "tips": suggestions(inst) if inst else []}
 
 
@@ -125,8 +125,13 @@ def versions_md(sess) -> str:
 
 
 # --------------------------------------------------------------------------- what the controls show
+def _request_text(request: dict) -> str:
+    answers = [qa["answer"] for qa in request.get("clarifications", [])]
+    return request["text"] + (" · 이전 답변 " + " → ".join(answers) if answers else "")
+
+
 def queue_rows(sess) -> list[list]:
-    return [[i, who(sess["inst"], p["speaker"]), p["text"]] for i, p in enumerate(sess["pending"], 1)]
+    return [[i, who(sess["inst"], p["speaker"]), _request_text(p)] for i, p in enumerate(sess["pending"], 1)]
 
 
 def _stage1_count(sess) -> int:
@@ -160,19 +165,29 @@ def tips_update(sess):
     return gr.update(choices=[t[0] for t in sess["tips"]], value=None, label=label)
 
 
-def box_update(sess, clear: bool = True):
-    label, placeholder = BOX_ANSWER if (sess.get("waiting") or {}).get("type") == "clarify" else BOX_ADD
-    return gr.update(label=label, placeholder=placeholder, **({"value": ""} if clear else {}))
+def ask_update(clear: bool):
+    """The request box (left): always for queueing requests."""
+    return gr.update(interactive=True, **({"value": ""} if clear else {}))
 
 
-def _outputs(sess, history, clear_box: bool = True, reset_pick: bool = False):
+def reply_updates(sess, clear: bool):
+    """The answer box under the chat and its button: on only while a question waits."""
+    on = (sess.get("waiting") or {}).get("type") == "clarify"
+    return (gr.update(interactive=on, placeholder=REPLY_HINT[0] if on else REPLY_HINT[1],
+                      **({"value": ""} if clear else {})),
+            gr.update(interactive=on))
+
+
+def _outputs(sess, history, clear_box: bool | str = "reply", reset_pick: bool = False):
+    """clear_box: "ask" or "reply" empties that input, True both, False neither."""
     waiting = (sess.get("waiting") or {}).get("type")
     info = info_md(sess.get("values")) or "아직 실행하지 않았습니다."
     view, base = _default_view(sess)
     names = _names(sess)
     pick = {"value": sess["pick"]} if reset_pick else {}
     return (history, sess, _roster_view(sess, view, base), info, requests_rows(sess.get("values")),
-            box_update(sess, clear_box), gr.update(visible=waiting == "approve"),
+            ask_update(clear_box in (True, "ask")), *reply_updates(sess, clear_box in (True, "reply")),
+            gr.update(visible=waiting == "approve"),
             queue_rows(sess), run_button(sess),
             gr.update(visible=sess["roster"] is not None, interactive=sess["roster"] is not None, **pick),
             tips_update(sess), gr.update(choices=names, value=view),
@@ -181,7 +196,8 @@ def _outputs(sess, history, clear_box: bool = True, reset_pick: bool = False):
 
 def _live(sess, history):
     keep = gr.update()
-    return (history, sess, keep, keep, keep, keep, gr.update(visible=False),
+    off = gr.update(interactive=False)
+    return (history, sess, keep, keep, keep, off, off, off, gr.update(visible=False),
             queue_rows(sess), run_button(sess, busy=True), keep, keep, keep, keep, keep)
 
 
@@ -194,6 +210,7 @@ def _commit(sess, received_on: str) -> list[str]:
         rid = f"U{sess['n']:03d}"
         sess["extras"].append({
             "request_id": rid, "received_on": received_on, "text": p["text"],
+            "clarifications": p.get("clarifications", []),
             "speaker": {"role": "head_nurse"} if p["speaker"] == "head_nurse"
             else {"role": "nurse", "nurse_id": p["speaker"]}})
         ids.append(rid)
@@ -201,35 +218,67 @@ def _commit(sess, received_on: str) -> list[str]:
     return ids
 
 
+def _restore_queue(sess):
+    """Return a failed batch to the editable queue, retaining any answers."""
+    ids = set(sess["run"]["ids"])
+    restored = []
+    for raw in sess["extras"]:
+        if raw["request_id"] in ids:
+            restored.append({"speaker": raw["speaker"].get("nurse_id", "head_nurse"), "text": raw["text"],
+                             "clarifications": raw.get("clarifications", [])})
+    sess["extras"] = [r for r in sess["extras"] if r["request_id"] not in ids]
+    sess["pending"] = restored + sess["pending"]
+    return "\n\n이번 요청을 목록으로 돌려놓았습니다. 내용을 확인한 뒤 다시 실행해 주세요." if restored else ""
+
+
+def _question(sess):
+    questions = sess["waiting"]["questions"]
+    rid = next(k for k in questions if k not in sess["answers"])
+    raw = next(r for r in sess["extras"] if r["request_id"] == rid)
+    name = who(sess["inst"], raw["speaker"].get("nurse_id", "head_nurse"))
+    return (f"**확인 {len(sess['answers']) + 1}/{len(questions)}** · {rid} · {name}\n\n"
+            f"“{_request_text(raw)}”\n\n{questions[rid]}\n\n대화 아래 답변 칸에 이 요청의 답만 적어 주세요.")
+
+
 def _drive(sess, history, inp):
     """Run the graph with a live step timeline in the chat; then read where it stopped."""
-    config = {"configurable": {"thread_id": sess["thread"]}, "recursion_limit": 60}
+    thread = sess["thread"]
+    config = {"configurable": {"thread_id": thread}, "recursion_limit": 60}
     tracker = Tracker()
     history = history + [tracker.message()]
     slot = len(history) - 1
+    sess["busy"] = True
     try:
         for _ in run_live(APP, inp, config, tracker):
             history[slot] = tracker.message()
             yield _live(sess, history)
+        snap = APP.get_state(config)
     except Exception as e:  # noqa: BLE001 - show the error, keep the session
         history[slot] = tracker.message()
         sess["waiting"], sess["candidate"] = None, None
-        yield _outputs(sess, history + [_say(f"오류: {type(e).__name__}: {str(e)[:300]}")])
+        APP.checkpointer.delete_thread(thread)
+        text = f"오류: {type(e).__name__}: {str(e)[:300]}" + _restore_queue(sess)
+        yield _outputs(sess, history + [_say(text)])
         return
+    finally:
+        sess["busy"] = False
     history[slot] = tracker.message()
-    snap = APP.get_state(config)
     v = snap.values
     sess["values"] = v
     waiting = next((t.interrupts[0].value for t in snap.tasks if t.interrupts), None)
     sess["waiting"] = waiting
+    sess["answers"] = {}
+    if not waiting:
+        APP.checkpointer.delete_thread(thread)
+    by_id = {r["request_id"]: r for r in v["observation"]["requests"]}
+    sess["extras"] = [by_id.get(r["request_id"], r) for r in sess["extras"]]
     run = sess.get("run") or {}
     last = sess["versions"][-1]["name"] if sess["versions"] else None
     if v.get("problem") == "rerostering" and v.get("roster"):
         sess["compare"] = {k: v.get(k) for k in ("observation", "active", "records", "spec", "solver", "roster",
                                                   "review", "status")}
     if waiting and waiting["type"] == "clarify":
-        qs = "\n".join(f"- [{rid}] {q}" for rid, q in waiting["questions"].items())
-        text = f"확인이 필요합니다:\n{qs}\n\n아래 입력창에 답을 쓰면 이어서 해석합니다."
+        text = _question(sess)
     elif waiting and waiting["type"] == "approve":
         sess["candidate"] = {"name": CAND, "roster": v.get("roster"), "as_of": run.get("as_of"), "base": last,
                              "review": _review(v), "reqs": len(sess["extras"])}
@@ -240,6 +289,7 @@ def _drive(sess, history, inp):
         status = v.get("status") or "error"
         cand, sess["candidate"] = sess.get("candidate"), None
         if status in ("optimal", "feasible") and v.get("roster"):
+            sess["memory"] = v["memory"]
             sess["roster"], sess["as_of"] = v["roster"], run.get("as_of")
             name = "정규편성" if not sess["versions"] else f"재편성 {len(sess['versions'])} ({_md(sess['as_of'])} 기준)"
             sess["versions"].append({"name": name, "roster": v["roster"], "as_of": sess["as_of"], "base": last,
@@ -249,34 +299,58 @@ def _drive(sess, history, inp):
                     "**재편성 실행**을 누르세요." if isinstance(inp, Command) else v.get("message", ""))
         else:
             text = v.get("message") or f"[{status}]"
+            text += _restore_queue(sess)
             if sess["roster"] is not None and status != "infeasible":
                 text += "\n\n(기존 근무표를 유지합니다.)"
     yield _outputs(sess, history + [_say(text)])
 
 
 # --------------------------------------------------------------------------- handlers
-def on_box(msg, history, sess, speaker):
-    """Enter in the box: answer a pending question, otherwise queue the request."""
+def on_ask(msg, history, sess, speaker):
+    """Enter in the request box (left): queue the request for the next run."""
+    if sess.get("busy"):
+        yield gr.skip()
+        return
     msg = (msg or "").strip()
     if not msg or not sess.get("inst"):
         yield _outputs(sess, history, clear_box=False)
         return
-    waiting = sess.get("waiting") or {}
-    if waiting.get("type") == "clarify":
-        history = history + [{"role": "user", "content": msg}]
-        yield from _drive(sess, history, Command(resume={rid: msg for rid in waiting["questions"]}))
-        return
     sess["pending"].append({"speaker": speaker or "head_nurse", "text": msg})
-    yield _outputs(sess, history)
+    yield _outputs(sess, history, clear_box="ask")
+
+
+def on_reply(msg, history, sess):
+    """Enter in the answer box (under the chat): answer the current question; resume when all are answered."""
+    if sess.get("busy"):
+        yield gr.skip()
+        return
+    msg = (msg or "").strip()
+    waiting = sess.get("waiting") or {}
+    if not msg or waiting.get("type") != "clarify":
+        yield _outputs(sess, history, clear_box=False)
+        return
+    rid = next(k for k in waiting["questions"] if k not in sess["answers"])
+    sess["answers"][rid] = msg
+    history = history + [{"role": "user", "content": f"{rid} · {msg}"}]
+    if len(sess["answers"]) < len(waiting["questions"]):
+        yield _outputs(sess, history + [_say(_question(sess))])
+        return
+    yield from _drive(sess, history, Command(resume=dict(sess["answers"])))
 
 
 def on_run(history, sess, as_of, solver, tl, rag):
     """One optimization with every queued request: stage 1 before approval, a replan after."""
+    if sess.get("busy"):
+        yield gr.skip()
+        return
     if not sess.get("inst") or (sess.get("waiting") or {}).get("type"):
         yield _outputs(sess, history, clear_box=False)
         return
-    os.environ["SOLVER"] = solver
-    queued = [f"{i}. {who(sess['inst'], p['speaker'])}: {p['text']}" for i, p in enumerate(sess["pending"], 1)]
+    if tl is None or tl <= 0:
+        gr.Warning("솔버 시간을 입력해 주세요.")
+        yield _outputs(sess, history, clear_box=False)
+        return
+    queued = [f"{i}. {who(sess['inst'], p['speaker'])}: {_request_text(p)}" for i, p in enumerate(sess["pending"], 1)]
     if sess["roster"] is None:
         earlier = sum(r["received_on"] == START for r in sess["extras"])
         new_ids = _commit(sess, START)
@@ -298,10 +372,11 @@ def on_run(history, sess, as_of, solver, tl, rag):
         obs = observe(sess["inst"], sess["extras"], day, sess["roster"], set(new_ids))
         head = f"**재편성 실행** · 기준일 {_md(day)} (이전 날짜 고정) · 새 요청 {len(new_ids)}건"
         sess["run"] = {"base": sess["roster"], "as_of": day}
+    sess["run"]["ids"] = new_ids
     sess["thread"] = uuid.uuid4().hex
     history = history + [{"role": "user", "content": "\n".join([head, *queued]) if queued else head}]
     state = P.initial_state(obs, mode="demo", use_rag=bool(rag), max_retries=2, time_limit=float(tl),
-                            keep_memory=True)
+                            memory=sess["memory"], solver=solver)
     yield from _drive(sess, history, state)
 
 
@@ -320,6 +395,9 @@ def on_as_of(value, sess):
 
 def on_decide(decision: bool):
     def handler(history, sess):
+        if sess.get("busy"):
+            yield gr.skip()
+            return
         if (sess.get("waiting") or {}).get("type") != "approve":
             yield _outputs(sess, history, clear_box=False)
             return
@@ -344,22 +422,33 @@ def on_view(view, base, sess):
 
 
 def _fresh(sess):
-    P._SESSIONS.pop((sess.get("inst") or {}).get("instance_id"), None)
-    return (*_outputs(sess, [], reset_pick=True),
+    return (*_outputs(sess, [], clear_box=True, reset_pick=True),
             ward_md(sess["inst"], sess["note"]) if sess["inst"] else f"⚠️ {sess['note']}",
             gr.update(choices=speakers(sess["inst"]), value="head_nurse"))
 
 
+def _discard_thread(sess):
+    if sess.get("thread"):
+        APP.checkpointer.delete_thread(sess["thread"])
+
+
 def on_build(head, regular, aide, sess):
+    if sess.get("busy"):
+        gr.Warning("실행이 끝난 뒤 병동을 다시 만들어 주세요.")
+        return gr.skip()
     inst, note = build_ward({"책임": head, "일반": regular, "보조": aide})
     if inst is None:
         gr.Warning(note)
-        return (*(gr.update() for _ in range(14)), f"⚠️ {note}", gr.update())
-    P._SESSIONS.pop((sess.get("inst") or {}).get("instance_id"), None)
+        return (*(gr.update() for _ in range(16)), f"⚠️ {note}", gr.update())
+    _discard_thread(sess)
     return _fresh(new_session(inst, note))
 
 
 def on_reset(sess):
+    if sess.get("busy"):
+        gr.Warning("실행이 끝난 뒤 초기화해 주세요.")
+        return gr.skip()
+    _discard_thread(sess)
     return _fresh(new_session(sess["inst"], sess["note"]))
 
 
@@ -378,7 +467,7 @@ def build() -> None:
 
     inst0, note0 = build_ward(DEFAULT)
     sess0 = new_session(inst0, note0)
-    sess = gr.State(sess0)
+    sess = gr.State(sess0, delete_callback=_discard_thread)
     with gr.Group(elem_classes="ward-box"):
         with gr.Row(equal_height=False):
             with gr.Column(scale=4, min_width=360):
@@ -393,38 +482,49 @@ def build() -> None:
                 make = gr.Button("병동 다시 만들기", size="sm", min_width=0, elem_classes="ward-make")
     with gr.Row(equal_height=False):
         # left: what will be run - suggestions and the queued requests
-        with gr.Column(scale=2):
+        with gr.Column(scale=1, min_width=400):
             with gr.Group():
                 tips = gr.Radio([t[0] for t in sess0["tips"]], value=None,
                                 label="추천 요청 · 정규편성 (누르면 목록에 추가)", elem_classes="tips")
+            with gr.Group(elem_classes="prompt-bar"):
+                with gr.Row(equal_height=False):
+                    speaker = gr.Dropdown(speakers(inst0), value="head_nurse", label="보내는 사람", show_label=False,
+                                          container=False, scale=0, min_width=130, elem_classes="speaker")
+                    ask = gr.Textbox(label="요청 직접 쓰기", placeholder=ASK_HINT, show_label=False, container=False,
+                                     lines=1, scale=5, autofocus=not market_enabled(), elem_classes="prompt")
+                    add = gr.Button("목록에 추가", scale=0, min_width=108, elem_classes="send")
+            with gr.Group():
                 queue = gr.Dataframe(headers=QUEUE_COLS, value=[], label="실행할 요청", wrap=True,
+                                     elem_classes="request-queue",
                                      interactive=False, column_widths=["8%", "20%", "72%"], max_height=300)
                 with gr.Row():
                     pop = gr.Button("마지막 요청 빼기", size="sm")
                     clear = gr.Button("목록 비우기", size="sm")
-            with gr.Group():
+            with gr.Group(elem_classes="solver-settings"):
                 with gr.Row(equal_height=True):
                     solver = gr.Dropdown(list(SOLVERS), value=P.default_solver(), label="기본 솔버", min_width=110)
-                    tl = gr.Number(value=15, precision=0, minimum=5, label="솔버 시간(초)", min_width=110)
+                    tl = gr.Number(value=30, precision=0, minimum=5, label="솔버 시간(초)", min_width=110)
                     rag = gr.Checkbox(value=True, label="지식 검색 (RAG)", min_width=110)
             reset = gr.Button("처음부터 다시 (병동 유지)", size="sm")
-        # right: the conversation, with the input bar under it as in a chat app
-        with gr.Column(scale=3):
-            chat = gr.Chatbot(height=400, label="대화",
-                              placeholder="아래 입력창에 요청을 쓰거나 왼쪽 추천 요청을 눌러 목록에 모은 뒤, "
-                                          "맨 아래 버튼으로 정규편성을 실행하세요. 정규편성을 승인하면 재편성 기준일을 "
-                                          "골라 그날부터 다시 짤 수 있습니다.")
+        # right: the conversation; its own box only answers the agent's questions
+        with gr.Column(scale=1, min_width=400):
+            chat = gr.Chatbot(
+                height=400, label="대화", elem_classes="schedule-chat",
+                placeholder=(
+                    "- **추천 요청**을 고르거나 직접 입력해 목록에 추가하세요.\n"
+                    "- 목록을 확인하고 **정규편성 실행**을 누르세요.\n"
+                    "- 에이전트가 되물으면 아래 **답변** 칸에 입력하세요.\n"
+                    "- 승인 후에는 **재편성 기준일**부터 다시 편성할 수 있어요."
+                ),
+            )
             with gr.Row(visible=False) as approve_row:
                 yes = gr.Button("승인", variant="primary")
                 no = gr.Button("보류")
-            with gr.Group(elem_classes="prompt-bar"):
+            with gr.Group(elem_classes=["prompt-bar", "reply-bar"]):
                 with gr.Row(equal_height=False):
-                    speaker = gr.Dropdown(speakers(inst0), value="head_nurse", label="보내는 사람", show_label=False,
-                                          container=False,
-                                          scale=0, min_width=130, elem_classes="speaker")
-                    box = gr.Textbox(label=BOX_ADD[0], placeholder=BOX_ADD[1], show_label=False, container=False,
-                                     lines=1, scale=5, autofocus=True, elem_classes="prompt")
-                    send = gr.Button("보내기", scale=0, min_width=80, elem_classes="send")
+                    reply = gr.Textbox(label="되묻기 답변", placeholder=REPLY_HINT[1], show_label=False,
+                                       container=False, lines=1, scale=5, interactive=False, elem_classes="prompt")
+                    answer = gr.Button("답변", scale=0, min_width=80, interactive=False, elem_classes="send")
             with gr.Row(equal_height=True):
                 as_of = gr.DateTime(value=AS_OF0, include_time=False, type="string", label="재편성 기준일 (이전 날짜는 고정)",
                                     interactive=False, visible=False, scale=1, min_width=220, elem_classes="asof")
@@ -442,10 +542,13 @@ def build() -> None:
             info = gr.Markdown("아직 실행하지 않았습니다.")
         with gr.Tab("변경 상한 비교"):
             panel(sess, tl, roster_html, accordion=False)
-    outs = [chat, sess, roster, info, reqs, box, approve_row, queue, run, as_of, tips, view, base, versions]
+    outs = [chat, sess, roster, info, reqs, ask, reply, answer, approve_row, queue, run, as_of, tips, view, base,
+            versions]
     fresh_outs = [*outs, ward, speaker]
-    box.submit(on_box, [box, chat, sess, speaker], outs)
-    send.click(on_box, [box, chat, sess, speaker], outs)
+    ask.submit(on_ask, [ask, chat, sess, speaker], outs)
+    add.click(on_ask, [ask, chat, sess, speaker], outs)
+    reply.submit(on_reply, [reply, chat, sess], outs)
+    answer.click(on_reply, [reply, chat, sess], outs)
     run.click(on_run, [chat, sess, as_of, solver, tl, rag], outs)
     yes.click(on_decide(True), [chat, sess], outs)
     no.click(on_decide(False), [chat, sess], outs)

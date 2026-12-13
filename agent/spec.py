@@ -126,9 +126,19 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", text or "")
 
 
+QUOTE_HINT = "구절은 운영 지시 한 줄 안에서 그대로 옮기고, 여러 지시를 근거로 삼으면 구절마다 줄을 바꿔 적습니다"
+
+
+def quote_parts(quote: str) -> list[str]:
+    """One quote may cite several instructions, one phrase per line ('- ' bullets allowed)."""
+    return [p for p in (re.sub(r"^\s*(?:[-*•·]|\d+[.)])\s*", "", line) for line in (quote or "").splitlines())
+            if _squash(p)]
+
+
 def quote_found(quote: str, instructions: list[str]) -> bool:
-    q = _squash(quote)
-    return len(q) >= 2 and any(q in _squash(t) for t in instructions)
+    """Every phrase of the quote appears verbatim (spaces ignored) inside one of the instructions."""
+    parts = [_squash(p) for p in quote_parts(quote)]
+    return bool(parts) and all(len(q) >= 2 and any(q in _squash(t) for t in instructions) for q in parts)
 
 
 def check_spec(spec: ModelSpec, *, problem: str, instance: dict, active: list[dict],
@@ -168,9 +178,9 @@ def check_spec(spec: ModelSpec, *, problem: str, instance: dict, active: list[di
         if problem != "rerostering":
             errors.append("change_cap은 재편성에서만 씁니다.")
         if not quote_found(opts.change_cap.quote, instructions):
-            errors.append(f"change_cap의 근거 구절이 운영 지시 원문에 없습니다: {opts.change_cap.quote!r}")
+            errors.append(f"change_cap의 근거 구절이 운영 지시 원문에 없습니다: {opts.change_cap.quote!r}. {QUOTE_HINT}")
     if opts.fairness is not None and not quote_found(opts.fairness.quote, instructions):
-        errors.append(f"fairness의 근거 구절이 운영 지시 원문에 없습니다: {opts.fairness.quote!r}")
+        errors.append(f"fairness의 근거 구절이 운영 지시 원문에 없습니다: {opts.fairness.quote!r}. {QUOTE_HINT}")
     return errors
 
 

@@ -120,6 +120,10 @@ def _stage_cells(c: dict, stage: int, run: dict | None) -> tuple[dict, list[str]
         "바뀐 칸": pair(fmt((ev or {}).get("changes_from_base")), fmt(o.get("changes"))) if stage == 2 else "—",
         "나이트 편차": pair(fmt((ev or {}).get("night_std")), fmt(o.get("night_std"))),
         "주말 편차": pair(fmt((ev or {}).get("weekend_std")), fmt(o.get("weekend_std"))),
+        "나이트 횟수 차 (최다−최소) ↓": pair(fmt((ev or {}).get("night_spread")), fmt(o.get("night_spread"))),
+        "최대 연속 나이트 ↓": pair(fmt((ev or {}).get("max_consec_night")), fmt(o.get("max_consec_night"))),
+        "나이트→휴무 1일→얼리·데이 ↓": pair(fmt((ev or {}).get("n_1off_ed_count")), fmt(o.get("n_1off_ed_count"))),
+        "하루짜리 휴무 ↓": pair(fmt((ev or {}).get("one_day_off_count")), fmt(o.get("one_day_off_count"))),
         "해석 정확도": f"{parse['exact_matches']}/{parse['expected_count']} ({rate:.0%})" if rate is not None else "—",
         "시간": pair(f"{res.elapsed_sec:.0f}초" if res else "—", f"{o['elapsed_sec']:.0f}초" if o.get("elapsed_sec") else "—"),
         "재시도 · 토큰": f"{res.retry_count}회 · {res.prompt_tokens + res.completion_tokens:,}" if res else "—",
@@ -197,7 +201,8 @@ def run_stage(stage: int):
             prev, as_of = base.roster, c["event_date"]
             obs = get_observation(c["case"], as_of, prev)
             label = f"(2단계 실행 · {_md_date(as_of)} 사건 {len(obs['new_events'])}건, 이전 요청 해석은 재사용)"
-        state = P.initial_state(obs, mode="bench", use_rag=bool(rag), max_retries=2, time_limit=float(tl))
+        state = P.initial_state(obs, mode="bench", use_rag=bool(rag), max_retries=2, time_limit=float(tl),
+                                memory=sess[1]["memory"] if stage == 2 else {})
         config = {"configurable": {"thread_id": uuid.uuid4().hex}, "recursion_limit": 60}
         tracker = Tracker()
         history = history + [{"role": "user", "content": label}, tracker.message()]
@@ -210,6 +215,8 @@ def run_stage(stage: int):
             final = APP.get_state(config).values
         except Exception as e:  # noqa: BLE001 - scored like the benchmark: an error is a failed stage
             final = dict(state, status="error", message=f"{type(e).__name__}: {e}"[:500])
+        finally:
+            APP.checkpointer.delete_thread(config["configurable"]["thread_id"])
         history[slot] = tracker.message()
         res = P.to_result(final, time.perf_counter() - t0)
         o = stored("oracle", iid, scenario, seed, STAGES[stage])
@@ -217,7 +224,7 @@ def run_stage(stage: int):
                              expected_requests=c["expected"][stage],
                              oracle_obj=(o or {}).get("soft_total"))
         parse = evaluate_parsed_requests(res.parsed_requests, c["expected"][stage])
-        sess[stage] = {"res": res, "ev": ev, "parse": parse}
+        sess[stage] = {"res": res, "ev": ev, "parse": parse, "memory": final["memory"]}
         rate = parse.get("exact_match_rate")
         text = (f"**{stage}단계 결과** `{res.status}` · " + ("유효" if ev.get("valid") else "무효/근무표 없음")
                 + f" · soft {fmt(ev.get('soft_total'))}"

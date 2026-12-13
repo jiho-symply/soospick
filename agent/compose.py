@@ -25,6 +25,7 @@ SYSTEM = """너는 수간호사의 근무표 편성 판단을 대신해 수리�
 - 필수 요소: H1~H4는 항상 넣는다. 근무 불가 요청이 있으면 UNAVAILABILITY, 수요 변경 요청이 있으면 COVERAGE_CHANGE, 재편성이면 FREEZE_PAST를 넣는다.
 - 가중치는 기본 사양의 값을 쓴다. 운영 지시가 분명히 바꾸라고 한 것만 바꾸고, 그 근거 구절을 quotes에 원문 그대로 적는다.
 - 선택 요소(change_cap, fairness)는 운영 지시에 근거 구절이 있을 때만 넣고, quote에 원문 그대로 적는다. 쓰지 않는 선택 요소는 아예 넣지 않는다 ("N/A"나 0으로 채우지 않는다).
+- quote는 운영 지시 한 줄 안의 구절이다. 근거가 여러 지시에 나뉘면(예: 나이트와 주말 공정성을 각각 요청해 fairness target=both) 구절마다 줄을 바꿔 적는다.
 - 운영 지시가 원본 조건 유지뿐이면 기본 사양을 그대로 쓴다.
 - evidence에는 참고한 지식 ID를, reason에는 한 문장 이유를 쓴다.
 - 도구 호출 외의 말은 하지 않는다. 도구 호출을 할 수 없으면 {{"name": "solve_roster", "args": {{...}}}} JSON 하나만 쓴다."""
@@ -75,8 +76,11 @@ def make_chain(llm, default_solver: str):
 
 def tool_call_of(msg) -> dict | None:
     """The solve_roster call from a message: a real tool call, or JSON text as a fallback."""
-    for call in getattr(msg, "tool_calls", None) or []:
-        return {"name": call.get("name"), "args": call.get("args") or {}}
+    calls = getattr(msg, "tool_calls", None) or []
+    if len(calls) > 1 or getattr(msg, "invalid_tool_calls", None):
+        return None
+    if calls:
+        return {"name": calls[0].get("name"), "args": calls[0].get("args") or {}}
     text = re.sub(r"```(?:json)?", "", text_of(msg))
     i, j = text.find("{"), text.rfind("}")
     if i < 0 or j < i:

@@ -4,6 +4,7 @@ None of these call an LLM. They decide what the router does next.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 
 from data import normalize_requests, validate_roster
@@ -16,8 +17,42 @@ def base_id(record_id: str, raw_ids: set[str]) -> str | None:
     """Raw request a draft record belongs to: same ID, or '<ID>-2' style for split requests."""
     if record_id in raw_ids:
         return record_id
-    head = str(record_id).rsplit("-", 1)[0]
-    return head if head in raw_ids else None
+    head, _, suffix = str(record_id).rpartition("-")
+    return head if head in raw_ids and re.fullmatch(r"(?:[2-9]|[1-9]\d+)", suffix) else None
+
+
+def demo_ambiguity(raw: dict) -> str | None:
+    """Catch explicit ambiguities before a model can guess a valid-looking value."""
+    text = raw["text"]
+    answers = " ".join(qa["answer"] for qa in raw.get("clarifications", []))
+    if re.search(r"(?<![a-z])[DE](?![a-z])|(?<!\w)주간", text, re.I) and not re.search(
+        r"Early|Day|Late|Night|얼리|데이|이브닝|레이트|나이트|야간", text + " " + answers, re.I
+    ) and not re.search(r"종일|하루 전체|모든 근무", answers):
+        return "어느 근무조인가요? 얼리(Early), 데이(Day), 이브닝(Late), 나이트(Night) 중에서 알려 주세요."
+    if "그날" in text and not answers and not re.search(r"\d일|오늘|내일|모레|[월화수목금토일]요일", text):
+        return "‘그날’은 며칠인가요? 예를 들어 ‘15일’처럼 알려 주세요."
+    return None
+
+
+def demo_question(problems: list[str], inst: dict) -> str | None:
+    """Ask about user-supplied values. Retry schema mistakes without involving the user."""
+    prompts = {
+        "missing_nurse_id": "어느 간호사의 요청인가요? 이름이나 ID를 알려 주세요.",
+        "invalid_nurse": "병동 명단에 있는 간호사 이름이나 ID를 알려 주세요.",
+        "ambiguous_shift": "정확한 근무조를 알려 주세요. 얼리, 데이, 이브닝, 나이트 중 어느 쪽인가요?",
+        "missing_shifts": "어느 근무조인가요? 종일 휴무라면 '하루 전체'라고 알려 주세요.",
+        "missing_target_request_id": "변경하거나 취소할 요청 번호를 알려 주세요.",
+        "missing_replacement": "기존 요청을 어떤 내용으로 바꿀까요?",
+        "missing_strength": "반드시 근무할 수 없는 날인가요, 가능하면 피하고 싶은 날인가요?",
+        "missing_skill": f"어떤 자격의 인원인가요? ({', '.join(inst['skills'])})",
+    }
+    for problem in problems:
+        code = problem.partition(":")[0]
+        if code in ("missing_date", "missing_dates", "date_out_of_month", "invalid_date"):
+            return f"어느 날짜인가요? {inst['start_date']}부터 {inst['end_date']} 사이로 알려 주세요."
+        if code in prompts:
+            return prompts[code]
+    return None
 
 
 def check_drafts(raw: dict, drafts: list[dict], instance: dict) -> tuple[str, list[dict], list[str]]:
@@ -37,8 +72,7 @@ def check_drafts(raw: dict, drafts: list[dict], instance: dict) -> tuple[str, li
 
 def droppable(drafts: list[dict]) -> bool:
     """Only soft wishes and planning instructions may be left out after the retry limit."""
-    kinds = {d.get("kind") for d in drafts}
-    return bool(kinds) and kinds <= set(SOFT_KINDS)
+    return bool(drafts) and all(d.get("kind") in SOFT_KINDS for d in drafts)
 
 
 # --------------------------------------------------------------------------- pre-solve check
@@ -109,12 +143,13 @@ def check_shortage(instance: dict, active: list[dict], *, as_of: str | None,
             have = sum(1 for ok in able.values() if (s, k) in ok)
             if have < req:
                 lacks.append({"shift": s, "skill": k, "required": req, "available": have})
-        slots = [key for key, req in need[d].items() for _ in range(req)]
-        filled = _max_matching(slots, able) if not lacks else None
-        if lacks or filled < len(slots):
+        total = sum(need[d].values())
+        filled = None if lacks else _max_matching(
+            [key for key, req in need[d].items() for _ in range(req)], able)
+        if lacks or filled < total:
             causes = sorted({r["request_id"] for r in active if r["kind"] in ("unavailability", "coverage_change")
                              and d in r["dates"]})
-            found.append({"date": d, "lacks": lacks, "required_total": len(slots),
+            found.append({"date": d, "lacks": lacks, "required_total": total,
                           "assignable": filled, "related_requests": causes})
     return found
 
@@ -129,7 +164,8 @@ def review(roster: list[dict], instance: dict, records: list[dict], *,
         from bench.evaluator import evaluate_roster   # same cost formula as the benchmark
         ev = evaluate_roster(roster, instance, previous_roster=previous_roster, as_of=as_of,
                              expected_requests=records)
-        out.update({k: ev.get(k) for k in ("soft_total", "changes_from_base", "night_std", "weekend_std")})
+        out.update({k: ev.get(k) for k in ("soft_total", "changes_from_base", "night_std", "weekend_std",
+                                            "night_spread", "max_consec_night", "n_1off_ed_count", "one_day_off_count")})
         out["soft_terms"] = {k: v for k, v in ev.items() if k[:2] in ("s1", "s2", "s3", "s4", "s5", "s6", "s7") and v}
     return out
 
