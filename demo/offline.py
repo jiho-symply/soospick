@@ -15,6 +15,7 @@ from agent import llm as L
 from agent.tests.fakes import RuleLLM, read_request
 
 from .app import build
+from .winter import style
 
 
 class OfflineLLM(RuleLLM):
@@ -35,4 +36,4 @@ class OfflineLLM(RuleLLM):
 
 if __name__ == "__main__":
     L.set_llm(OfflineLLM())
-    build().launch(server_name="127.0.0.1", server_port=int(os.getenv("DEMO_PORT", "7861")))
+    build().launch(server_name="127.0.0.1", server_port=int(os.getenv("DEMO_PORT", "7861")), **style())

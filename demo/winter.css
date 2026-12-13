@@ -1,0 +1,96 @@
+/* Winter night background (demo/winter.js draws the scene). DEMO_WINTER=0 turns it off. */
+body, gradio-app {
+  background: #0b1836 !important;
+}
+.gradio-container, .gradio-container .main, .gradio-container .contain {
+  background: transparent !important;
+}
+.gradio-container {
+  position: relative;
+  z-index: 1;
+}
+
+#winter-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#winter-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+#winter-scene svg, #winter-sky svg, #winter-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Panels: frosted white cards so the scene shows around and faintly through them. */
+.gradio-container .block, .gradio-container .form {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+/* text-only blocks (title, status) would otherwise touch the card edge */
+.gradio-container .block.hide-container:has(.prose :is(p, h2, li)) {
+  border-radius: 12px;
+  padding: 10px 16px !important;
+}
+footer, footer a, footer button {
+  color: #dfe8f6 !important;
+}
+
+/* Animations */
+.w-star { fill: #ffffff; animation: w-twinkle 3.6s ease-in-out infinite alternate; }
+.w-light, .w-trail { animation: w-twinkle 1.1s ease-in-out infinite alternate; }
+.w-trail { fill: #fff3b0; }
+.w-topstar { animation: w-twinkle 2s ease-in-out infinite alternate; }
+.w-window { animation: w-flicker 4.5s ease-in-out infinite alternate; }
+.w-smoke {
+  fill: #e3e9f2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: w-smoke 4.2s ease-out infinite;
+}
+.w-santa { animation: w-fly 60s linear infinite; }
+.w-bob { animation: w-bob 1.9s ease-in-out infinite alternate; }
+.w-legs {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: w-gallop 0.42s ease-in-out infinite alternate;
+}
+.w-nose { animation: w-nose 0.9s ease-in-out infinite alternate; }
+
+@keyframes w-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes w-flicker { from { opacity: 0.78; } to { opacity: 1; } }
+@keyframes w-smoke {
+  0% { opacity: 0.55; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(16px, -48px) scale(2.3); }
+}
+/* about 18 s across the top band, then out of sight until the next minute */
+@keyframes w-fly {
+  0% { transform: translate(-560px, 175px); }
+  15% { transform: translate(560px, 95px); }
+  30% { transform: translate(1820px, 125px); }
+  100% { transform: translate(1820px, 125px); }
+}
+@keyframes w-bob { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+@keyframes w-gallop { from { transform: skewX(24deg); } to { transform: skewX(-24deg); } }
+@keyframes w-nose { from { opacity: 0.55; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #winter-scene * { animation: none !important; }
+  #winter-sky { display: none; }
+  .w-smoke { opacity: 0.4; }
+}
+
+/* tab bar: readable on the night sky */
+.gradio-container .tab-wrapper { background: rgba(255, 255, 255, .9); border-radius: 10px; padding: 0 6px; }
+.gradio-container .tab-container button { font-weight: 600; }

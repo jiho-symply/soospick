@@ -89,7 +89,7 @@ def panel(sess_state, time_input, roster_html) -> None:
         if not ctx or not hit:
             return ""
         obs = ctx["observation"]
-        return roster_html(obs["instance"]["instance_id"], hit["roster"], obs["current_roster"], obs["as_of"])
+        return roster_html(obs["instance"], hit["roster"], obs["current_roster"], obs["as_of"])
 
     go.click(run, [sess_state, extra, time_input], [out, found, pick, view])
     pick.change(show, [sess_state, found, pick], view)
