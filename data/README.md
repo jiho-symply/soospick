@@ -7,6 +7,27 @@
 - [에이전트 연동](README_forjiho.md): 에이전트에 전달할 입력과 근무표 반환·검증
 - [실험 활용](README_forsoochan.md): 조합 생성·공정한 비교 실행·평가와 기록
 - [전체 조합 CSV](combinations.csv) / [전체 조합 JSON](combinations.json): 시드 0·1·42의 36개 사례 미리보기
+- [모델링 답지](evaluation/modeling/FORMULATION.md): 요구사항별 수식·목적함수와 [인스턴스별 답지 목록](evaluation/modeling/catalog.json). 최적 스케줄은 아직 미계산
+
+## 모델링 정답 확인
+
+`evaluation/<instance_id>.json`은 기존 자연어 **해석 정답**이고, `evaluation/modeling/`과 `evaluation/gold/<instance_id>/`는 **수리모델 정답**입니다. 모델링 답지는 공통 구성요소의 변수·제약식·목적함수와 각 인스턴스의 실제 날짜·사람·수요·계약·이력을 연결합니다.
+
+| 인스턴스 | 사람이 읽는 답지 | 전체 파라미터·요청 연결 |
+|---|---|---|
+| 30명 | [MODEL.md](evaluation/gold/inrc2_30n_28d/MODEL.md) | [model.json](evaluation/gold/inrc2_30n_28d/model.json) |
+| 40명 | [MODEL.md](evaluation/gold/inrc2_40n_28d/MODEL.md) | [model.json](evaluation/gold/inrc2_40n_28d/model.json) |
+| 50명 | [MODEL.md](evaluation/gold/inrc2_50n_28d/MODEL.md) | [model.json](evaluation/gold/inrc2_50n_28d/model.json) |
+
+각 폴더의 `manifest.json`에는 모델 해시·전개 크기·검증과 풀이 상태가 있습니다. **이번 답지는 솔버를 실행하지 않았으며, `schedule.json`이나 최적 목적값은 제공하지 않습니다.** `get_observation()`은 이 평가 전용 답지를 에이전트에 전달하지 않습니다.
+
+```bash
+# soospick/에서 실행. 기존 인스턴스와 해석 정답을 먼저 생성한 뒤 사용
+python -m data.modeling
+python -m data.modeling --check
+```
+
+새 등록 인스턴스도 같은 명령으로 답지를 생성할 수 있습니다. 자연어 말투만 달라지면 같은 수리문제를 유지하며, 수치·활성 요청·기준표·수식 버전이 바뀌면 다른 정답 식별자가 됩니다. 세부 수식과 Python API는 [모델링 문서](evaluation/modeling/FORMULATION.md)에 있습니다.
 
 ## 인스턴스 구성과 사용
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": "modeling-answer/1.0",
+  "instance_id": "inrc2_50n_28d",
+  "case_id": "inrc2_50n_28d_bfddf0eea3ce1d84",
+  "formulation_version": "1.0.0",
+  "semantic_input_sha256": "bfddf0eea3ce1d84e774c23cb50b8f468b39e4aeea1d5aed7bd651d89b9aab71",
+  "model_sha256": "3c02a424205f7d2a366f05e2f3f4e29a2a5d6f00bbda9832e75388805ae84c52",
+  "expanded_model_sha256": "e40a1319d7b495e05dce1e0a8c0e75a90aa4a4cc1a633e3e257dc7e5aa64dd80",
+  "component_catalog_sha256": "cf16b6f4f75a9b4f93b6bd37591c5b44ced7bd460314a81227c5d07fc28d129c",
+  "model_size": {
+    "variables": 41934,
+    "constraints": 59223,
+    "constraints_by_component": {
+      "LINK": 7600,
+      "H1": 1400,
+      "H2": 448,
+      "S1": 448,
+      "H3": 6777,
+      "S2_SHIFT": 28000,
+      "S2_WORK": 7000,
+      "S3": 7000,
+      "S5": 400,
+      "S6": 100,
+      "S7": 50
+    }
+  },
+  "compiler_sha256": "bb694c91c11a9aac6b1f831712e589a48c7489c236e09822136f8117fe358e58",
+  "validation": {
+    "method": "independent data-only counter formulation; see data/tests/test_modeling.py",
+    "human_review": "not_recorded",
+    "solver_run": "not_performed"
+  },
+  "solution": {
+    "status": "not_computed",
+    "schedule_path": null,
+    "objective": null,
+    "best_bound": null,
+    "gap": null,
+    "solver": null
+  }
+}

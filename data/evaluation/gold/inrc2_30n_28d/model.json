@@ -1,0 +1,7358 @@
+{
+  "schema_version": "modeling-answer/1.0",
+  "formulation_version": "1.0.0",
+  "instance_id": "inrc2_30n_28d",
+  "problem": "rostering",
+  "case_id": "inrc2_30n_28d_35d576177e57bec5",
+  "semantic_input_sha256": "35d576177e57bec5f4c2a072a29560265ede46def0a6abe9c59690db426c16a9",
+  "component_catalog": "../../modeling/components.json",
+  "component_catalog_sha256": "cf16b6f4f75a9b4f93b6bd37591c5b44ced7bd460314a81227c5d07fc28d129c",
+  "variable_families": {
+    "x[n,t,s,k]": {
+      "domain": "binary",
+      "indices": "n in nurses; t in dates; s in shifts; k in nurse.skills",
+      "meaning": "assign nurse n to exactly one skill role k on shift s at t"
+    },
+    "y[n,t,s]": {
+      "domain": "binary",
+      "meaning": "nurse works shift s at t"
+    },
+    "w[n,t]": {
+      "domain": "binary",
+      "meaning": "nurse works any shift at t"
+    },
+    "run[n,stream,t]": {
+      "domain": "integer [0,carry+H]",
+      "meaning": "current run length; stream is a shift, work or off"
+    },
+    "over[n,stream,t]": {
+      "domain": "binary",
+      "meaning": "one newly excessive run day"
+    },
+    "short[n,stream,t]": {
+      "domain": "integer [0,L]",
+      "meaning": "shortage of a run that closes before t"
+    },
+    "weekend[n,j]": {
+      "domain": "binary",
+      "meaning": "works at least one day of weekend j"
+    },
+    "penalty": {
+      "domain": "nonnegative integer, explicit finite bounds in expanded model",
+      "meaning": "coverage shortfall, incomplete weekend, total and weekend excess/shortfall"
+    },
+    "change[n,t]": {
+      "domain": "binary; rerostering only",
+      "meaning": "shift or assigned skill differs from reference"
+    }
+  },
+  "components": [
+    "LINK",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "S1",
+    "S2_SHIFT",
+    "S2_WORK",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
+  "parameters": {
+    "nurses": [
+      {
+        "nurse_id": "HN_0",
+        "contract_id": "FullTime",
+        "skills": [
+          "HeadNurse",
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "HN_1",
+        "contract_id": "HalfTime",
+        "skills": [
+          "HeadNurse",
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "HN_2",
+        "contract_id": "HalfTime",
+        "skills": [
+          "HeadNurse",
+          "Nurse"
+        ]
+      },
+      {
+        "nurse_id": "HN_3",
+        "contract_id": "PartTime",
+        "skills": [
+          "HeadNurse",
+          "Nurse"
+        ]
+      },
+      {
+        "nurse_id": "NU_4",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_5",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_6",
+        "contract_id": "FullTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_7",
+        "contract_id": "PartTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_8",
+        "contract_id": "FullTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_9",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_10",
+        "contract_id": "PartTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_11",
+        "contract_id": "FullTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_12",
+        "contract_id": "PartTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_13",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_14",
+        "contract_id": "FullTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_15",
+        "contract_id": "FullTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "NU_16",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Nurse",
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_17",
+        "contract_id": "FullTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_18",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_19",
+        "contract_id": "FullTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_20",
+        "contract_id": "PartTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_21",
+        "contract_id": "PartTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_22",
+        "contract_id": "FullTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_23",
+        "contract_id": "FullTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "CT_24",
+        "contract_id": "FullTime",
+        "skills": [
+          "Caretaker"
+        ]
+      },
+      {
+        "nurse_id": "TR_25",
+        "contract_id": "PartTime",
+        "skills": [
+          "Trainee"
+        ]
+      },
+      {
+        "nurse_id": "TR_26",
+        "contract_id": "PartTime",
+        "skills": [
+          "Trainee"
+        ]
+      },
+      {
+        "nurse_id": "TR_27",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Trainee"
+        ]
+      },
+      {
+        "nurse_id": "TR_28",
+        "contract_id": "FullTime",
+        "skills": [
+          "Trainee"
+        ]
+      },
+      {
+        "nurse_id": "TR_29",
+        "contract_id": "HalfTime",
+        "skills": [
+          "Trainee"
+        ]
+      }
+    ],
+    "dates": [
+      "2027-02-01",
+      "2027-02-02",
+      "2027-02-03",
+      "2027-02-04",
+      "2027-02-05",
+      "2027-02-06",
+      "2027-02-07",
+      "2027-02-08",
+      "2027-02-09",
+      "2027-02-10",
+      "2027-02-11",
+      "2027-02-12",
+      "2027-02-13",
+      "2027-02-14",
+      "2027-02-15",
+      "2027-02-16",
+      "2027-02-17",
+      "2027-02-18",
+      "2027-02-19",
+      "2027-02-20",
+      "2027-02-21",
+      "2027-02-22",
+      "2027-02-23",
+      "2027-02-24",
+      "2027-02-25",
+      "2027-02-26",
+      "2027-02-27",
+      "2027-02-28"
+    ],
+    "shifts": [
+      "Early",
+      "Day",
+      "Late",
+      "Night"
+    ],
+    "skills": [
+      "HeadNurse",
+      "Nurse",
+      "Caretaker",
+      "Trainee"
+    ],
+    "coverage": [
+      {
+        "date": "2027-02-01",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-01",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-02",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-03",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-04",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-05",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-06",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-07",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-08",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-09",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-10",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-11",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-12",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-13",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-14",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-15",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-16",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-17",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-18",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-19",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-20",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-21",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-22",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-23",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-24",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 4,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 4
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-25",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 3,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 3,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 3,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 3
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 2,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 2,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-26",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-27",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Early",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Early",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Early",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Early",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Day",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Day",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Day",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Day",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Late",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Late",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Late",
+        "skill": "Caretaker",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Late",
+        "skill": "Trainee",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Night",
+        "skill": "HeadNurse",
+        "minimum": 0,
+        "target": 0,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 0
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Night",
+        "skill": "Nurse",
+        "minimum": 1,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 1,
+        "target_effective": 1
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Night",
+        "skill": "Caretaker",
+        "minimum": 0,
+        "target": 2,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 2
+      },
+      {
+        "date": "2027-02-28",
+        "shift": "Night",
+        "skill": "Trainee",
+        "minimum": 0,
+        "target": 1,
+        "delta": 0,
+        "minimum_effective": 0,
+        "target_effective": 1
+      }
+    ],
+    "contracts": [
+      {
+        "contract_id": "FullTime",
+        "min_assignments": 15,
+        "max_assignments": 22,
+        "min_consecutive_work": 3,
+        "max_consecutive_work": 5,
+        "min_consecutive_off": 2,
+        "max_consecutive_off": 3,
+        "max_working_weekends": 2,
+        "complete_weekends": true
+      },
+      {
+        "contract_id": "PartTime",
+        "min_assignments": 7,
+        "max_assignments": 15,
+        "min_consecutive_work": 3,
+        "max_consecutive_work": 5,
+        "min_consecutive_off": 2,
+        "max_consecutive_off": 4,
+        "max_working_weekends": 2,
+        "complete_weekends": true
+      },
+      {
+        "contract_id": "HalfTime",
+        "min_assignments": 5,
+        "max_assignments": 11,
+        "min_consecutive_work": 2,
+        "max_consecutive_work": 4,
+        "min_consecutive_off": 2,
+        "max_consecutive_off": 5,
+        "max_working_weekends": 1,
+        "complete_weekends": true
+      }
+    ],
+    "shift_types": [
+      {
+        "shift_id": "Early",
+        "min_consecutive": 2,
+        "max_consecutive": 5
+      },
+      {
+        "shift_id": "Day",
+        "min_consecutive": 2,
+        "max_consecutive": 28
+      },
+      {
+        "shift_id": "Late",
+        "min_consecutive": 2,
+        "max_consecutive": 5
+      },
+      {
+        "shift_id": "Night",
+        "min_consecutive": 3,
+        "max_consecutive": 5
+      }
+    ],
+    "history": [
+      {
+        "nurse_id": "HN_0",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Night",
+        "consecutive_same_shift": 2,
+        "consecutive_work": 5,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "HN_1",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 4
+      },
+      {
+        "nurse_id": "HN_2",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 4
+      },
+      {
+        "nurse_id": "HN_3",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Day",
+        "consecutive_same_shift": 2,
+        "consecutive_work": 2,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_4",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Early",
+        "consecutive_same_shift": 3,
+        "consecutive_work": 3,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_5",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "NU_6",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Early",
+        "consecutive_same_shift": 5,
+        "consecutive_work": 5,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_7",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Day",
+        "consecutive_same_shift": 3,
+        "consecutive_work": 3,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_8",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "NU_9",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Late",
+        "consecutive_same_shift": 3,
+        "consecutive_work": 3,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_10",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 4
+      },
+      {
+        "nurse_id": "NU_11",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Late",
+        "consecutive_same_shift": 1,
+        "consecutive_work": 5,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_12",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "NU_13",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Late",
+        "consecutive_same_shift": 3,
+        "consecutive_work": 3,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_14",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Night",
+        "consecutive_same_shift": 3,
+        "consecutive_work": 3,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_15",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Early",
+        "consecutive_same_shift": 4,
+        "consecutive_work": 4,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "NU_16",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_17",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_18",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_19",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_20",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_21",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 4
+      },
+      {
+        "nurse_id": "CT_22",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "CT_23",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Day",
+        "consecutive_same_shift": 1,
+        "consecutive_work": 5,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "CT_24",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "TR_25",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 4
+      },
+      {
+        "nurse_id": "TR_26",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Early",
+        "consecutive_same_shift": 2,
+        "consecutive_work": 2,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "TR_27",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Night",
+        "consecutive_same_shift": 2,
+        "consecutive_work": 4,
+        "consecutive_off": 0
+      },
+      {
+        "nurse_id": "TR_28",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "OFF",
+        "consecutive_same_shift": 0,
+        "consecutive_work": 0,
+        "consecutive_off": 2
+      },
+      {
+        "nurse_id": "TR_29",
+        "total_assignments": 0,
+        "total_working_weekends": 0,
+        "last_shift": "Late",
+        "consecutive_same_shift": 2,
+        "consecutive_work": 2,
+        "consecutive_off": 0
+      }
+    ],
+    "forbidden_successions": [
+      [
+        "Day",
+        "Early"
+      ],
+      [
+        "Late",
+        "Early"
+      ],
+      [
+        "Late",
+        "Day"
+      ],
+      [
+        "Night",
+        "Early"
+      ],
+      [
+        "Night",
+        "Day"
+      ],
+      [
+        "Night",
+        "Late"
+      ]
+    ],
+    "weekends": [
+      [
+        "2027-02-06",
+        "2027-02-07"
+      ],
+      [
+        "2027-02-13",
+        "2027-02-14"
+      ],
+      [
+        "2027-02-20",
+        "2027-02-21"
+      ],
+      [
+        "2027-02-27",
+        "2027-02-28"
+      ]
+    ],
+    "active_requests": [
+      {
+        "request_id": "R000",
+        "kind": "planning_instruction",
+        "policy_refs": [
+          "coverage",
+          "forbidden_successions",
+          "contracts",
+          "shift_types"
+        ]
+      },
+      {
+        "request_id": "R001",
+        "kind": "preference",
+        "dates": [
+          "2027-02-03"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R002",
+        "kind": "preference",
+        "dates": [
+          "2027-02-03"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_11",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R003",
+        "kind": "preference",
+        "dates": [
+          "2027-02-05"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "TR_28",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R004",
+        "kind": "preference",
+        "dates": [
+          "2027-02-06"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_18",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R005",
+        "kind": "preference",
+        "dates": [
+          "2027-02-08"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_5",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R006",
+        "kind": "preference",
+        "dates": [
+          "2027-02-09"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "TR_28",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R007",
+        "kind": "preference",
+        "dates": [
+          "2027-02-11"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "HN_0",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R008",
+        "kind": "preference",
+        "dates": [
+          "2027-02-13"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_20",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R009",
+        "kind": "preference",
+        "dates": [
+          "2027-02-15"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R010",
+        "kind": "preference",
+        "dates": [
+          "2027-02-16"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_24",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R011",
+        "kind": "preference",
+        "dates": [
+          "2027-02-16"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R012",
+        "kind": "preference",
+        "dates": [
+          "2027-02-17"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_3",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R013",
+        "kind": "preference",
+        "dates": [
+          "2027-02-18"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R014",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_3",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R015",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_16",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R016",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early"
+        ],
+        "nurse_id": "NU_9",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R017",
+        "kind": "preference",
+        "dates": [
+          "2027-02-20"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_1",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R018",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_17",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R019",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_5",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R020",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "TR_25",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R021",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_19",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R022",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "CT_21",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R023",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Early"
+        ],
+        "nurse_id": "HN_2",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R024",
+        "kind": "preference",
+        "dates": [
+          "2027-02-24"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_13",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R025",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "CT_22",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R026",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_24",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R027",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_11",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R028",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_14",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R029",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Day"
+        ],
+        "nurse_id": "NU_16",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R030",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Day"
+        ],
+        "nurse_id": "NU_7",
+        "strength": "soft"
+      },
+      {
+        "request_id": "R031",
+        "kind": "preference",
+        "dates": [
+          "2027-02-26"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_9",
+        "strength": "soft"
+      }
+    ],
+    "previous_roster": null,
+    "as_of": null
+  },
+  "request_history": [
+    {
+      "request_id": "R000",
+      "kind": "planning_instruction",
+      "policy_refs": [
+        "coverage",
+        "forbidden_successions",
+        "contracts",
+        "shift_types"
+      ]
+    },
+    {
+      "request_id": "R001",
+      "kind": "preference",
+      "dates": [
+        "2027-02-03"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_10",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R002",
+      "kind": "preference",
+      "dates": [
+        "2027-02-03"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "nurse_id": "NU_11",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R003",
+      "kind": "preference",
+      "dates": [
+        "2027-02-05"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "nurse_id": "TR_28",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R004",
+      "kind": "preference",
+      "dates": [
+        "2027-02-06"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_18",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R005",
+      "kind": "preference",
+      "dates": [
+        "2027-02-08"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_5",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R006",
+      "kind": "preference",
+      "dates": [
+        "2027-02-09"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "TR_28",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R007",
+      "kind": "preference",
+      "dates": [
+        "2027-02-11"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "nurse_id": "HN_0",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R008",
+      "kind": "preference",
+      "dates": [
+        "2027-02-13"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_20",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R009",
+      "kind": "preference",
+      "dates": [
+        "2027-02-15"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_10",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R010",
+      "kind": "preference",
+      "dates": [
+        "2027-02-16"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_24",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R011",
+      "kind": "preference",
+      "dates": [
+        "2027-02-16"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_10",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R012",
+      "kind": "preference",
+      "dates": [
+        "2027-02-17"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "HN_3",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R013",
+      "kind": "preference",
+      "dates": [
+        "2027-02-18"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "nurse_id": "NU_10",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R014",
+      "kind": "preference",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "HN_3",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R015",
+      "kind": "preference",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_16",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R016",
+      "kind": "preference",
+      "dates": [
+        "2027-02-19"
+      ],
+      "shifts": [
+        "Early"
+      ],
+      "nurse_id": "NU_9",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R017",
+      "kind": "preference",
+      "dates": [
+        "2027-02-20"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "HN_1",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R018",
+      "kind": "preference",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_17",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R019",
+      "kind": "preference",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_5",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R020",
+      "kind": "preference",
+      "dates": [
+        "2027-02-21"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "TR_25",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R021",
+      "kind": "preference",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_19",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R022",
+      "kind": "preference",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "nurse_id": "CT_21",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R023",
+      "kind": "preference",
+      "dates": [
+        "2027-02-23"
+      ],
+      "shifts": [
+        "Early"
+      ],
+      "nurse_id": "HN_2",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R024",
+      "kind": "preference",
+      "dates": [
+        "2027-02-24"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_13",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R025",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Late"
+      ],
+      "nurse_id": "CT_22",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R026",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "CT_24",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R027",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_11",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R028",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Early",
+        "Day",
+        "Late",
+        "Night"
+      ],
+      "nurse_id": "NU_14",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R029",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Day"
+      ],
+      "nurse_id": "NU_16",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R030",
+      "kind": "preference",
+      "dates": [
+        "2027-02-25"
+      ],
+      "shifts": [
+        "Day"
+      ],
+      "nurse_id": "NU_7",
+      "strength": "soft"
+    },
+    {
+      "request_id": "R031",
+      "kind": "preference",
+      "dates": [
+        "2027-02-26"
+      ],
+      "shifts": [
+        "Night"
+      ],
+      "nurse_id": "NU_9",
+      "strength": "soft"
+    }
+  ],
+  "request_mapping": [
+    {
+      "request_id": "R000",
+      "kind": "planning_instruction",
+      "components": [
+        "LINK",
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "S1",
+        "S2_SHIFT",
+        "S2_WORK",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R000",
+        "kind": "planning_instruction",
+        "policy_refs": [
+          "coverage",
+          "forbidden_successions",
+          "contracts",
+          "shift_types"
+        ]
+      },
+      "modeling_action": {
+        "operation": "retain_source_policy",
+        "policy_refs": [
+          "coverage",
+          "forbidden_successions",
+          "contracts",
+          "shift_types"
+        ]
+      }
+    },
+    {
+      "request_id": "R001",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R001",
+        "kind": "preference",
+        "dates": [
+          "2027-02-03"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_10|2027-02-03|Early",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-03|Day",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-03|Late",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-03|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R002",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R002",
+        "kind": "preference",
+        "dates": [
+          "2027-02-03"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_11",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_11|2027-02-03|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R003",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R003",
+        "kind": "preference",
+        "dates": [
+          "2027-02-05"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "TR_28",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|TR_28|2027-02-05|Late",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R004",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R004",
+        "kind": "preference",
+        "dates": [
+          "2027-02-06"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_18",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_18|2027-02-06|Early",
+            10
+          ],
+          [
+            "y|CT_18|2027-02-06|Day",
+            10
+          ],
+          [
+            "y|CT_18|2027-02-06|Late",
+            10
+          ],
+          [
+            "y|CT_18|2027-02-06|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R005",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R005",
+        "kind": "preference",
+        "dates": [
+          "2027-02-08"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_5",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_5|2027-02-08|Early",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-08|Day",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-08|Late",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-08|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R006",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R006",
+        "kind": "preference",
+        "dates": [
+          "2027-02-09"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "TR_28",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|TR_28|2027-02-09|Early",
+            10
+          ],
+          [
+            "y|TR_28|2027-02-09|Day",
+            10
+          ],
+          [
+            "y|TR_28|2027-02-09|Late",
+            10
+          ],
+          [
+            "y|TR_28|2027-02-09|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R007",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R007",
+        "kind": "preference",
+        "dates": [
+          "2027-02-11"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "HN_0",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|HN_0|2027-02-11|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R008",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R008",
+        "kind": "preference",
+        "dates": [
+          "2027-02-13"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_20",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_20|2027-02-13|Early",
+            10
+          ],
+          [
+            "y|CT_20|2027-02-13|Day",
+            10
+          ],
+          [
+            "y|CT_20|2027-02-13|Late",
+            10
+          ],
+          [
+            "y|CT_20|2027-02-13|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R009",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R009",
+        "kind": "preference",
+        "dates": [
+          "2027-02-15"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_10|2027-02-15|Early",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-15|Day",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-15|Late",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-15|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R010",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R010",
+        "kind": "preference",
+        "dates": [
+          "2027-02-16"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_24",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_24|2027-02-16|Early",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-16|Day",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-16|Late",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-16|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R011",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R011",
+        "kind": "preference",
+        "dates": [
+          "2027-02-16"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_10|2027-02-16|Early",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-16|Day",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-16|Late",
+            10
+          ],
+          [
+            "y|NU_10|2027-02-16|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R012",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R012",
+        "kind": "preference",
+        "dates": [
+          "2027-02-17"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_3",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|HN_3|2027-02-17|Early",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-17|Day",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-17|Late",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-17|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R013",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R013",
+        "kind": "preference",
+        "dates": [
+          "2027-02-18"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_10",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_10|2027-02-18|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R014",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R014",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_3",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|HN_3|2027-02-19|Early",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-19|Day",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-19|Late",
+            10
+          ],
+          [
+            "y|HN_3|2027-02-19|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R015",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R015",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_16",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_16|2027-02-19|Early",
+            10
+          ],
+          [
+            "y|NU_16|2027-02-19|Day",
+            10
+          ],
+          [
+            "y|NU_16|2027-02-19|Late",
+            10
+          ],
+          [
+            "y|NU_16|2027-02-19|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R016",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R016",
+        "kind": "preference",
+        "dates": [
+          "2027-02-19"
+        ],
+        "shifts": [
+          "Early"
+        ],
+        "nurse_id": "NU_9",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_9|2027-02-19|Early",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R017",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R017",
+        "kind": "preference",
+        "dates": [
+          "2027-02-20"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "HN_1",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|HN_1|2027-02-20|Early",
+            10
+          ],
+          [
+            "y|HN_1|2027-02-20|Day",
+            10
+          ],
+          [
+            "y|HN_1|2027-02-20|Late",
+            10
+          ],
+          [
+            "y|HN_1|2027-02-20|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R018",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R018",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_17",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_17|2027-02-21|Early",
+            10
+          ],
+          [
+            "y|CT_17|2027-02-21|Day",
+            10
+          ],
+          [
+            "y|CT_17|2027-02-21|Late",
+            10
+          ],
+          [
+            "y|CT_17|2027-02-21|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R019",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R019",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_5",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_5|2027-02-21|Early",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-21|Day",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-21|Late",
+            10
+          ],
+          [
+            "y|NU_5|2027-02-21|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R020",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R020",
+        "kind": "preference",
+        "dates": [
+          "2027-02-21"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "TR_25",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|TR_25|2027-02-21|Early",
+            10
+          ],
+          [
+            "y|TR_25|2027-02-21|Day",
+            10
+          ],
+          [
+            "y|TR_25|2027-02-21|Late",
+            10
+          ],
+          [
+            "y|TR_25|2027-02-21|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R021",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R021",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_19",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_19|2027-02-23|Early",
+            10
+          ],
+          [
+            "y|CT_19|2027-02-23|Day",
+            10
+          ],
+          [
+            "y|CT_19|2027-02-23|Late",
+            10
+          ],
+          [
+            "y|CT_19|2027-02-23|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R022",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R022",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "CT_21",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_21|2027-02-23|Late",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R023",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R023",
+        "kind": "preference",
+        "dates": [
+          "2027-02-23"
+        ],
+        "shifts": [
+          "Early"
+        ],
+        "nurse_id": "HN_2",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|HN_2|2027-02-23|Early",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R024",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R024",
+        "kind": "preference",
+        "dates": [
+          "2027-02-24"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_13",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_13|2027-02-24|Early",
+            10
+          ],
+          [
+            "y|NU_13|2027-02-24|Day",
+            10
+          ],
+          [
+            "y|NU_13|2027-02-24|Late",
+            10
+          ],
+          [
+            "y|NU_13|2027-02-24|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R025",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R025",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Late"
+        ],
+        "nurse_id": "CT_22",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_22|2027-02-25|Late",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R026",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R026",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "CT_24",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|CT_24|2027-02-25|Early",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-25|Day",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-25|Late",
+            10
+          ],
+          [
+            "y|CT_24|2027-02-25|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R027",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R027",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_11",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_11|2027-02-25|Early",
+            10
+          ],
+          [
+            "y|NU_11|2027-02-25|Day",
+            10
+          ],
+          [
+            "y|NU_11|2027-02-25|Late",
+            10
+          ],
+          [
+            "y|NU_11|2027-02-25|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R028",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R028",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Early",
+          "Day",
+          "Late",
+          "Night"
+        ],
+        "nurse_id": "NU_14",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_14|2027-02-25|Early",
+            10
+          ],
+          [
+            "y|NU_14|2027-02-25|Day",
+            10
+          ],
+          [
+            "y|NU_14|2027-02-25|Late",
+            10
+          ],
+          [
+            "y|NU_14|2027-02-25|Night",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R029",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R029",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Day"
+        ],
+        "nurse_id": "NU_16",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_16|2027-02-25|Day",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R030",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R030",
+        "kind": "preference",
+        "dates": [
+          "2027-02-25"
+        ],
+        "shifts": [
+          "Day"
+        ],
+        "nurse_id": "NU_7",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_7|2027-02-25|Day",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "request_id": "R031",
+      "kind": "preference",
+      "components": [
+        "S4"
+      ],
+      "active_after_resolution": true,
+      "binding": {
+        "request_id": "R031",
+        "kind": "preference",
+        "dates": [
+          "2027-02-26"
+        ],
+        "shifts": [
+          "Night"
+        ],
+        "nurse_id": "NU_9",
+        "strength": "soft"
+      },
+      "modeling_action": {
+        "operation": "add_objective_terms",
+        "terms": [
+          [
+            "y|NU_9|2027-02-26|Night",
+            10
+          ]
+        ]
+      }
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "aggregation": "weighted_sum",
+    "weights": {
+      "optimal_coverage": 30,
+      "consecutive_same_shift": 15,
+      "consecutive_work": 30,
+      "consecutive_off": 30,
+      "preferences": 10,
+      "complete_weekends": 30,
+      "total_assignments": 20,
+      "working_weekends": 30
+    },
+    "component_by_weight": {
+      "optimal_coverage": "S1",
+      "consecutive_same_shift": "S2_SHIFT",
+      "consecutive_work": "S2_WORK",
+      "consecutive_off": "S3",
+      "preferences": "S4",
+      "complete_weekends": "S5",
+      "total_assignments": "S6",
+      "working_weekends": "S7"
+    }
+  },
+  "boundary_policy": {
+    "left": "Carry run lengths, last shift and cumulative counters from history.",
+    "right": "Open terminal runs incur excess-day charges, but no minimum-run closure charge.",
+    "past": "All hard constraints remain in force; frozen assignments cannot override an absence."
+  },
+  "solution_status": {
+    "feasibility": "not_certified",
+    "optimality": "not_computed",
+    "schedule": null
+  }
+}

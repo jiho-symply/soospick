@@ -1,6 +1,56 @@
 # 데이터 구성과 실험 활용
 
-실험 단위는 **기본 인스턴스 × 공통 시나리오 × 난수 시드**입니다. 데이터는 문제 조건과 자연어 사건·기대 해석을 제공하며 근무표·최적 목적값·실험 결과는 제공하지 않습니다.
+실험 단위는 **기본 인스턴스 × 공통 시나리오 × 난수 시드**입니다. 데이터는 문제 조건과 자연어 사건·기대 해석·모델링 답지를 제공하며 근무표·최적 목적값·실험 결과는 아직 제공하지 않습니다.
+
+## 0. 실험 담당자가 사용할 정답지와 파일 위치
+
+아래 경로는 `soospick/` 기준입니다. 평가 담당자만 정답지와 정답 생성 코드를 사용합니다. 에이전트 개발·프롬프트·RAG·학습·튜닝·도구 응답에 섞지 마세요. 에이전트에는 `get_observation()`의 반환값만 전달합니다.
+
+| 위치 | 내용과 용도 |
+|---|---|
+| `data/instances/*.json` | 기본 병동 입력 3개. 에이전트 입력을 만들 때도 원본 파싱 주석은 `get_observation()`으로 제거 |
+| `data/scenarios/*.json` | 공통 사건 정의 4종. 실제 날짜·대상은 인스턴스와 시드로 생성 |
+| `data/combinations.csv`, `data/combinations.json` | 시드 0·1·42의 36개 사례 미리보기. 미래 사건 포함, 실행자 전용 |
+| `data/evaluation/<instance_id>.json` | 기존 월초 요청의 구조화 해석 정답 |
+| `load_expectations(scenario)` | 생성된 시나리오의 사건별 구조화 해석 정답. 정답 근무표는 아님 |
+| [FORMULATION.md](evaluation/modeling/FORMULATION.md) | 공통 변수·제약식·목적함수와 이력·기간 끝의 평가 정책 |
+| [components.json](evaluation/modeling/components.json) | 요구사항 종류를 수식·목적항·전처리에 연결하는 공통 구성요소 목록 |
+| [catalog.json](evaluation/modeling/catalog.json) | 세 기본 인스턴스의 모델링 답지 경로 목록 |
+| `data/evaluation/gold/<instance_id>/MODEL.md` | 사람이 읽는 인스턴스별 연결표, 가중치, 실제 수식 적용 예 |
+| 같은 폴더의 `model.json` | 전체 실제 파라미터·변수 정의·선택 구성요소·요청별 연결과 모델링 동작 |
+| 같은 폴더의 `manifest.json` | 수식 버전·입력/모델 해시·전개 크기·검증과 풀이 상태 |
+| `data/modeling.py` | 에이전트와 독립적인 정답 명세 생성·선형식 전개·근무표 검증. 솔버 실행 기능은 없음 |
+| `data/tests/test_modeling.py` | 작은 일정 전수 열거, 이력·벌점·요청 변경·과거 고정 등 정답 수식 검증 |
+
+현재 저장된 모델링 답지는 **월초 기본 인스턴스 3개**입니다. 시나리오별 재편성 답지나 최적 스케줄을 미리 저장해둔 것은 아닙니다. `manifest.json`에는 `solution.status="not_computed"`이고 목적값·하한·gap·스케줄 경로는 null입니다. `validation.human_review="not_recorded"`, `solver_run="not_performed"`도 구분해 읽으세요. 모델링 테스트 통과가 최적성 증명은 아닙니다.
+
+### 정답 모델을 이용한 평가
+
+```python
+from data.modeling import build_modeling_answer, compile_model, evaluate_modeling_answer
+
+answer = build_modeling_answer('inrc2_30n_28d')
+explicit_model = compile_model(answer)
+# report = evaluate_modeling_answer(answer, agent_roster)
+```
+
+`explicit_model`에는 정수변수의 상하한, 선형 제약의 계수·부등호·우변·구성요소, 목적함수 계수가 있습니다. 벌점변수도 이미 포함되어 있으므로 솔버 연결 시 soft slack을 다시 추가하면 안 됩니다. `evaluate_modeling_answer()`는 에이전트의 근무표를 독립 정답 수식으로 검사하고 비용을 재계산합니다. 반환값의 `valid=true`는 hard 조건 준수를 뜻하며 최적해라는 뜻은 아닙니다. 잘못된 근무표 구조는 `ValueError`로 반환되므로 평가 실패로 기록합니다.
+
+재편성 정답은 같은 API에 `additional_requests`, `previous_roster`, `as_of`를 전달해 구성합니다. **`additional_requests`에는 현재까지 공개된 사건의 정답 해석만 넣습니다. 월초 요청은 자동으로 포함되므로 다시 넣지 않습니다.** 변경·취소가 있으면 공개 순서대로 전달합니다. 재편성 결과는 함수가 반환하며 자동 저장하지 않습니다.
+
+재편성 최적성 격차는 같은 기준 근무표·공개일·사건·목적함수에서 구한 최적해와 비교해야 합니다. 각 방법이 자기 기준표를 쓰는 전체 운영 실험은 가능하지만, 서로 다른 기준표의 결과를 같은 최적화 문제의 optimality gap으로 비교하지 마세요. 현재 기본 목적함수는 S1~S7 가중합이고, 재편성은 변경 칸당 5를 더합니다. 근무조 또는 담당 자격이 바뀌면 1칸 변경입니다.
+
+모델링 답지를 비교할 때 변수 이름·행 수·코드 문자열이 같아야 정답인 것으로 채점하지 마세요. 같은 의미의 다른 수식 표현이 가능하므로 요구사항·파라미터·hard/soft·목적함수와 수학적 동작을 비교합니다. 최적해도 여러 개일 수 있으므로 최종 근무표의 완전 일치를 요구하지 않습니다.
+
+### 재생성 및 실험 전 확인
+
+```bash
+python -m data.generate --check
+python -m data.modeling --check
+python -m unittest discover -s data/tests -v
+```
+
+인스턴스의 수치나 요청 조건을 바꿨다면 `python -m data.modeling`으로 모델링 답지를 다시 생성합니다. 원문 말투만 바뀌면 같은 수리문제를 유지하고, 실제 수치·활성 요청·기준표·수식 버전이 바뀌면 정답 식별자가 달라집니다. 실험 기록에는 시나리오 `case_id`와 모델링 답지 `case_id`를 별도 필드로 저장하고 수식 버전·해시도 남깁니다. 독립 정답 생성기는 에이전트 구현과 별도로 검토해야 하며, 같은 솔버의 같은 결과만으로 모델링의 정확성을 확정하지 않습니다.
 
 ## 1. 기본 데이터
 

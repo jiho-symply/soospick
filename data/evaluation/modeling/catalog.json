@@ -1,0 +1,21 @@
+{
+  "schema_version": "modeling-answer/1.0",
+  "formulation_version": "1.0.0",
+  "instances": {
+    "inrc2_30n_28d": {
+      "model": "evaluation/gold/inrc2_30n_28d/model.json",
+      "manifest": "evaluation/gold/inrc2_30n_28d/manifest.json",
+      "readable_answer": "evaluation/gold/inrc2_30n_28d/MODEL.md"
+    },
+    "inrc2_40n_28d": {
+      "model": "evaluation/gold/inrc2_40n_28d/model.json",
+      "manifest": "evaluation/gold/inrc2_40n_28d/manifest.json",
+      "readable_answer": "evaluation/gold/inrc2_40n_28d/MODEL.md"
+    },
+    "inrc2_50n_28d": {
+      "model": "evaluation/gold/inrc2_50n_28d/model.json",
+      "manifest": "evaluation/gold/inrc2_50n_28d/manifest.json",
+      "readable_answer": "evaluation/gold/inrc2_50n_28d/MODEL.md"
+    }
+  }
+}

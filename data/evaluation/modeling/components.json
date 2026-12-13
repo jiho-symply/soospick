@@ -1,0 +1,312 @@
+{
+  "schema_version": "modeling-answer/1.0",
+  "formulation_version": "1.0.0",
+  "components": [
+    {
+      "component_id": "LINK",
+      "label": "배정과 근무 여부 연결",
+      "kind": "definition",
+      "applies_when": "always",
+      "parameters": [
+        "nurses",
+        "dates",
+        "shifts",
+        "skills_by_nurse"
+      ],
+      "formulas": [
+        "y[n,t,s] = sum(k in K[n]) x[n,t,s,k]",
+        "w[n,t] = sum(s in S) y[n,t,s]",
+        "o[n,t] = 1-w[n,t] (expression, not a variable)"
+      ],
+      "source": "project formulation"
+    },
+    {
+      "component_id": "H1",
+      "label": "하루 한 근무 및 한 담당 자격",
+      "kind": "hard",
+      "applies_when": "always",
+      "parameters": [
+        "nurses",
+        "dates"
+      ],
+      "formulas": [
+        "sum(s in S, k in K[n]) x[n,t,s,k] <= 1"
+      ],
+      "source": "INRC2.pdf §2.1, §2.5 H1"
+    },
+    {
+      "component_id": "H2",
+      "label": "최소 인원",
+      "kind": "hard",
+      "applies_when": "always",
+      "parameters": [
+        "minimum",
+        "coverage_delta"
+      ],
+      "formulas": [
+        "sum(n: k in K[n]) x[n,t,s,k] >= minimum[t,s,k] + delta[t,s,k]"
+      ],
+      "source": "INRC2.pdf §2.5 H2"
+    },
+    {
+      "component_id": "H3",
+      "label": "금지 근무 전환과 첫날 이력",
+      "kind": "hard",
+      "applies_when": "always",
+      "parameters": [
+        "forbidden_successions",
+        "history.last_shift"
+      ],
+      "formulas": [
+        "y[n,t,a]+y[n,t+1,b] <= 1 for (a,b) in F",
+        "y[n,0,b] = 0 if (history[n].last_shift,b) in F"
+      ],
+      "source": "INRC2.pdf §2.5 H3, Appendix B.3"
+    },
+    {
+      "component_id": "H4",
+      "label": "보유 자격만 담당",
+      "kind": "domain",
+      "applies_when": "always",
+      "parameters": [
+        "skills_by_nurse"
+      ],
+      "formulas": [
+        "x[n,t,s,k] exists only for k in K[n]; missing x is identically 0"
+      ],
+      "source": "INRC2.pdf §2.1, §2.5 H4"
+    },
+    {
+      "component_id": "S1",
+      "label": "목표 인원 부족",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "target",
+        "coverage_delta",
+        "weights.optimal_coverage"
+      ],
+      "formulas": [
+        "p_cov[t,s,k] >= target_effective[t,s,k]-sum(n: k in K[n]) x[n,t,s,k]",
+        "p_cov >= 0",
+        "cost = weight * sum(p_cov)"
+      ],
+      "source": "INRC2.pdf §2.5 S1"
+    },
+    {
+      "component_id": "S2_SHIFT",
+      "label": "같은 근무 연속 길이",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "shift_types",
+        "history.consecutive_same_shift",
+        "weights.consecutive_same_shift"
+      ],
+      "formulas": [
+        "RUN(y[n,:,s], carry=(history.last_shift==s ? history.consecutive_same_shift : 0), L=shift.min_consecutive, U=shift.max_consecutive)",
+        "cost = weight * sum(over + short)"
+      ],
+      "source": "INRC2.pdf §2.5 S2, Appendix B.1"
+    },
+    {
+      "component_id": "S2_WORK",
+      "label": "연속 근무 길이",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "contracts",
+        "history.consecutive_work",
+        "weights.consecutive_work"
+      ],
+      "formulas": [
+        "RUN(w[n,:], carry=history.consecutive_work, L=contract.min_consecutive_work, U=contract.max_consecutive_work)",
+        "cost = weight * sum(over + short)"
+      ],
+      "source": "INRC2.pdf §2.5 S2, Appendix B.1"
+    },
+    {
+      "component_id": "S3",
+      "label": "연속 휴무 길이",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "contracts",
+        "history.consecutive_off",
+        "weights.consecutive_off"
+      ],
+      "formulas": [
+        "RUN(1-w[n,:], carry=history.consecutive_off, L=contract.min_consecutive_off, U=contract.max_consecutive_off)",
+        "cost = weight * sum(over + short)"
+      ],
+      "source": "INRC2.pdf §2.5 S3, Appendix B.2"
+    },
+    {
+      "component_id": "S4",
+      "label": "희망 휴무와 근무 기피",
+      "kind": "soft",
+      "applies_when": "active preference requests",
+      "parameters": [
+        "active_requests",
+        "weights.preferences"
+      ],
+      "formulas": [
+        "cost = weight * sum(r: preference, t in r.dates, s in r.shifts) y[r.nurse_id,t,s]"
+      ],
+      "source": "INRC2.pdf §2.5 S4"
+    },
+    {
+      "component_id": "S5",
+      "label": "완전한 주말",
+      "kind": "soft",
+      "applies_when": "contract.complete_weekends",
+      "parameters": [
+        "weekends",
+        "contracts",
+        "weights.complete_weekends"
+      ],
+      "formulas": [
+        "p_complete[n,j] >= w[n,Sat(j)]-w[n,Sun(j)]",
+        "p_complete[n,j] >= w[n,Sun(j)]-w[n,Sat(j)]",
+        "cost = weight * sum(p_complete)"
+      ],
+      "source": "INRC2.pdf §2.5 S5"
+    },
+    {
+      "component_id": "S6",
+      "label": "총 배정 횟수",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "contracts",
+        "history.total_assignments",
+        "weights.total_assignments"
+      ],
+      "formulas": [
+        "A[n] = history.total_assignments + sum(t) w[n,t]",
+        "p_total_low[n] >= contract.min_assignments-A[n]",
+        "p_total_high[n] >= A[n]-contract.max_assignments",
+        "cost = weight * sum(p_total_low+p_total_high)"
+      ],
+      "source": "INRC2.pdf §2.5 S6"
+    },
+    {
+      "component_id": "S7",
+      "label": "근무 주말 수",
+      "kind": "soft",
+      "applies_when": "always",
+      "parameters": [
+        "weekends",
+        "contracts",
+        "history.total_working_weekends",
+        "weights.working_weekends"
+      ],
+      "formulas": [
+        "v[n,j] >= w[n,Sat(j)]; v[n,j] >= w[n,Sun(j)]",
+        "v[n,j] <= w[n,Sat(j)]+w[n,Sun(j)]",
+        "p_weekend[n] >= history.total_working_weekends+sum(j) v[n,j]-contract.max_working_weekends",
+        "cost = weight * sum(p_weekend)"
+      ],
+      "source": "INRC2.pdf §2.5 S7"
+    },
+    {
+      "component_id": "UNAVAILABILITY",
+      "label": "병가와 휴가 및 특정 근무 불가",
+      "kind": "hard",
+      "applies_when": "active unavailability requests",
+      "parameters": [
+        "active_requests"
+      ],
+      "formulas": [
+        "y[r.nurse_id,t,s] = 0 for t in r.dates, s in r.shifts"
+      ],
+      "source": "project extension"
+    },
+    {
+      "component_id": "COVERAGE_CHANGE",
+      "label": "필요 인원 변경",
+      "kind": "parameter_update",
+      "applies_when": "active coverage_change requests",
+      "parameters": [
+        "active_requests",
+        "coverage"
+      ],
+      "formulas": [
+        "delta[t,s,k] = sum(r affecting t,s,k) r.delta",
+        "minimum_effective = minimum+delta (must be nonnegative)",
+        "target_effective = max(0,target+delta)"
+      ],
+      "source": "project extension"
+    },
+    {
+      "component_id": "FREEZE_PAST",
+      "label": "과거 배정 고정",
+      "kind": "hard",
+      "applies_when": "previous_roster and as_of provided",
+      "parameters": [
+        "previous_roster",
+        "as_of"
+      ],
+      "formulas": [
+        "x[n,t,s,k] = 1{previous[n,t]==(s,k)} for date(t)<as_of"
+      ],
+      "source": "project extension"
+    },
+    {
+      "component_id": "CHANGES",
+      "label": "기준 근무표의 변경 비용",
+      "kind": "soft",
+      "applies_when": "rerostering",
+      "parameters": [
+        "previous_roster",
+        "as_of",
+        "change_weight"
+      ],
+      "formulas": [
+        "change[n,t] = w[n,t] if previous[n,t].shift==OFF",
+        "change[n,t] = 1-x[n,t,previous.shift,previous.skill] otherwise",
+        "cost = change_weight * sum(date(t)>=as_of) change[n,t]"
+      ],
+      "source": "project policy; default weight 5"
+    },
+    {
+      "component_id": "REPLACE",
+      "label": "기존 요청 대체",
+      "kind": "preprocessing",
+      "applies_when": "replace request in stream",
+      "parameters": [
+        "request_history"
+      ],
+      "formulas": [
+        "retire target_request_id; activate replacement under replacing request_id; then compose constraints/objective"
+      ],
+      "source": "project request lifecycle"
+    },
+    {
+      "component_id": "CANCEL",
+      "label": "기존 요청 취소",
+      "kind": "preprocessing",
+      "applies_when": "cancel request in stream",
+      "parameters": [
+        "request_history"
+      ],
+      "formulas": [
+        "retire active target_request_id; preserve other requests; then compose constraints/objective"
+      ],
+      "source": "project request lifecycle"
+    }
+  ],
+  "run_definition": {
+    "state": "r[t] = z[t] ? r[t-1]+1 : 0; r[-1]=carry; z[-1]=1{carry>0}",
+    "maximum_violation": "over[t] = 1{r[t]>U}",
+    "minimum_violation": "short[t] = max(0,L-r[t-1]) if z[t-1]=1 and z[t]=0 else 0",
+    "terminal_policy": "No minimum-length charge for a run still open at the end of the 28-day horizon.",
+    "linearization": "FORMULATION.md §4; compile_model() emits all coefficients and explicit penalty variables."
+  },
+  "excluded_extensions": [
+    "change_cap",
+    "fairness",
+    "arbitrary objective weight overrides"
+  ],
+  "exclusion_reason": "Not requested by registered base instances; requires an explicit, separately versioned gold policy."
+}
