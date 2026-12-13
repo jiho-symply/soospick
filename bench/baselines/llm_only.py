@@ -69,7 +69,6 @@ def run_llm_only(
         {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.0,
             "response_format": {"type": "json_object"},
         }
     ).encode("utf-8")
@@ -79,10 +78,11 @@ def run_llm_only(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            "Accept-Encoding": "identity",
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=time_limit) as resp:
+        with urllib.request.urlopen(req, timeout=max(300.0, float(time_limit))) as resp:
             body = json.loads(resp.read().decode("utf-8"))
         parsed = json.loads(body["choices"][0]["message"]["content"])
         usage = body.get("usage", {})

@@ -4,28 +4,28 @@
 
 | method   |   k | stage          |   questions |   grounded |    hit |   evidence_recall |    mrr |   precision |   all_required |   ungrounded_no_cand |   mean_retrieval_ms |
 |:---------|----:|:---------------|------------:|-----------:|-------:|------------------:|-------:|------------:|---------------:|---------------------:|--------------------:|
-| sparse   |   1 | retrieval_only |          30 |         27 | 0.6667 |            0.4753 | 0.6667 |      0.6667 |         0.2963 |               0.3333 |                0.2  |
-| sparse   |   1 | context_single |          30 |         27 | 0.8148 |            0.5679 | 0.1793 |      0.0795 |         0.3333 |               0.3333 |                0.21 |
+| sparse   |   1 | retrieval_only |          30 |         27 | 0.6667 |            0.4753 | 0.6667 |      0.6667 |         0.2963 |               0.3333 |                0.22 |
+| sparse   |   1 | context_single |          30 |         27 | 0.8148 |            0.5679 | 0.1793 |      0.0795 |         0.3333 |               0.3333 |                0.19 |
 | sparse   |   1 | context_multi  |          30 |         27 | 0.8519 |            0.716  | 0.1827 |      0.1048 |         0.5556 |               0.3333 |                0.23 |
-| sparse   |   3 | retrieval_only |          30 |         27 | 0.7778 |            0.6543 | 0.7222 |      0.3333 |         0.5185 |               0.3333 |                0.22 |
+| sparse   |   3 | retrieval_only |          30 |         27 | 0.7778 |            0.6543 | 0.7222 |      0.3333 |         0.5185 |               0.3333 |                0.2  |
 | sparse   |   3 | context_single |          30 |         27 | 0.8889 |            0.7469 | 0.1855 |      0.0941 |         0.5926 |               0.3333 |                0.2  |
-| sparse   |   3 | context_multi  |          30 |         27 | 0.9259 |            0.821  | 0.1886 |      0.0999 |         0.7037 |               0.3333 |                0.24 |
-| sparse   |   5 | retrieval_only |          30 |         27 | 0.8889 |            0.7654 | 0.7481 |      0.2296 |         0.6296 |               0.3333 |                0.22 |
-| sparse   |   5 | context_single |          30 |         27 | 0.963  |            0.8395 | 0.1906 |      0.0912 |         0.7037 |               0.3333 |                0.2  |
-| sparse   |   5 | context_multi  |          30 |         27 | 1      |            0.9259 | 0.1937 |      0.0977 |         0.8519 |               0.3333 |                0.23 |
-| sparse   |  10 | retrieval_only |          30 |         27 | 1      |            0.9198 | 0.7634 |      0.1481 |         0.8519 |               0.3333 |                0.23 |
-| sparse   |  10 | context_single |          30 |         27 | 1      |            0.9568 | 0.1928 |      0.0861 |         0.9259 |               0.3333 |                0.21 |
-| sparse   |  10 | context_multi  |          30 |         27 | 1      |            0.9815 | 0.1937 |      0.0769 |         0.963  |               0.3333 |                0.25 |
+| sparse   |   3 | context_multi  |          30 |         27 | 0.9259 |            0.821  | 0.1886 |      0.0999 |         0.7037 |               0.3333 |                0.22 |
+| sparse   |   5 | retrieval_only |          30 |         27 | 0.8889 |            0.7654 | 0.7481 |      0.2296 |         0.6296 |               0.3333 |                0.19 |
+| sparse   |   5 | context_single |          30 |         27 | 0.963  |            0.8395 | 0.1906 |      0.0912 |         0.7037 |               0.3333 |                0.19 |
+| sparse   |   5 | context_multi  |          30 |         27 | 1      |            0.9259 | 0.1937 |      0.0977 |         0.8519 |               0.3333 |                0.24 |
+| sparse   |  10 | retrieval_only |          30 |         27 | 1      |            0.9198 | 0.7634 |      0.1481 |         0.8519 |               0.3333 |                0.21 |
+| sparse   |  10 | context_single |          30 |         27 | 1      |            0.9568 | 0.1928 |      0.0861 |         0.9259 |               0.3333 |                0.2  |
+| sparse   |  10 | context_multi  |          30 |         27 | 1      |            0.9815 | 0.1937 |      0.0769 |         0.963  |               0.3333 |                0.24 |
 
 
 ## Level B: End-to-End Agent RAG Grounding (`inrc2_30n_28d`, seed=42)
 
-| scenario            | mode    | agent_status   | gold_chunks            | gold_hits       |   retrieved_count |   scenario_context_recall |   core_rule_coverage |   cited_count |   citation_faithfulness |   citation_hallucination_rate |
-|:--------------------|:--------|:---------------|:-----------------------|:----------------|------------------:|--------------------------:|---------------------:|--------------:|------------------------:|------------------------------:|
-| single_sick         | offline | feasible       | NRRP-01|NRRP-07        | NRRP-01|NRRP-07 |                23 |                    1      |                    1 |             0 |                       1 |                             0 |
-| advance_notice      | offline | feasible       | NRRP-02|NRRP-09        | NRRP-02         |                24 |                    0.5    |                    1 |             0 |                       1 |                             0 |
-| compound_disruption | offline | feasible       | NRRP-04|NRRP-10|REQ-06 | NRRP-04|REQ-06  |                25 |                    0.6667 |                    1 |             0 |                       1 |                             0 |
-| infeasible_shortage | offline | infeasible     | NRRP-06|NRRP-11        | NRRP-06|NRRP-11 |                28 |                    1      |                    1 |             0 |                       1 |                             0 |
+| scenario            | mode   | agent_status   | gold_chunks            | gold_hits      |   retrieved_count |   scenario_context_recall |   core_rule_coverage |   cited_count |   citation_faithfulness |   citation_hallucination_rate |
+|:--------------------|:-------|:---------------|:-----------------------|:---------------|------------------:|--------------------------:|---------------------:|--------------:|------------------------:|------------------------------:|
+| single_sick         | live   | error          | NRRP-01|NRRP-07        |                |                 7 |                    0      |                    0 |             0 |                       1 |                             0 |
+| advance_notice      | live   | feasible       | NRRP-02|NRRP-09        | NRRP-02        |                24 |                    0.5    |                    1 |            15 |                       1 |                             0 |
+| compound_disruption | live   | feasible       | NRRP-04|NRRP-10|REQ-06 | NRRP-04|REQ-06 |                25 |                    0.6667 |                    1 |             9 |                       1 |                             0 |
+| infeasible_shortage | live   | error          | NRRP-06|NRRP-11        |                |                 7 |                    0      |                    0 |             0 |                       1 |                             0 |
 
 
 ## Level C1: RAG v4 Natural-Language & Scoped Hospital Policy Retrieval (`rag/evaluation_queries_v4.json`)

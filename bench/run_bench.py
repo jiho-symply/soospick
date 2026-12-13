@@ -13,9 +13,11 @@ import pandas as pd
 from bench.baselines import run_greedy, run_llm_only
 from bench.evaluator import evaluate_parsed_requests, evaluate_roster
 from bench.interface import StageResult
+from bench.live_llm import use_live_llm
 from bench.oracle_cpsat import solve_gold_answer, solve_inrc2_oracle
 from data import generate_scenario, get_observation, load_expectations, load_instance
 from data.modeling import build_modeling_answer
+from data.validation import roster_index
 
 BENCH_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BENCH_DIR / "results"
@@ -73,7 +75,11 @@ def _run_oracle_gurobi(
 def _load_agent_runner() -> RunnerFn:
     from agent.pipeline import run_agent
 
-    return run_agent
+    def _run(observation, gold_requests, time_limit):
+        with use_live_llm():
+            return run_agent(observation, gold_requests, time_limit)
+
+    return _run
 
 
 def _run_agent_no_rag(
@@ -83,7 +89,8 @@ def _run_agent_no_rag(
 ) -> StageResult:
     from agent.pipeline import run_agent
 
-    return run_agent(observation, gold_requests, time_limit, use_rag=False, max_retries=2)
+    with use_live_llm():
+        return run_agent(observation, gold_requests, time_limit, use_rag=False, max_retries=2)
 
 
 def _run_agent_no_retry(
@@ -93,7 +100,8 @@ def _run_agent_no_retry(
 ) -> StageResult:
     from agent.pipeline import run_agent
 
-    return run_agent(observation, gold_requests, time_limit, use_rag=True, max_retries=0)
+    with use_live_llm():
+        return run_agent(observation, gold_requests, time_limit, use_rag=True, max_retries=0)
 
 
 def _run_agent_offline(
@@ -297,6 +305,10 @@ def run_benchmark(
                             "changes": None,
                             "night_std": ev1.get("night_std"),
                             "weekend_std": ev1.get("weekend_std"),
+                            "night_spread": ev1.get("night_spread"),
+                            "max_consec_night": ev1.get("max_consec_night"),
+                            "n_1off_ed_count": ev1.get("n_1off_ed_count"),
+                            "one_day_off_count": ev1.get("one_day_off_count"),
                             "parse_exact_rate": parse1["exact_match_rate"] if parse1 else None,
                             "elapsed_sec": res1.elapsed_sec,
                             "retry_count": res1.retry_count,
@@ -305,13 +317,17 @@ def run_benchmark(
                         }
                     )
 
-                    # ---- Stage 2: Rerostering on event_date ----
+                    # ---- Stage 2: Rerostering on event_date (only if Stage 1 succeeded & roster is valid) ----
                     res2: Optional[StageResult] = None
                     ev2: Optional[dict[str, Any]] = None
                     parse2: Optional[dict[str, Any]] = None
                     gold_ans2: Optional[dict[str, Any]] = None
 
-                    if res1.roster is not None and event_date is not None:
+                    s1_struct_errs = []
+                    if res1.roster is not None:
+                        _, s1_struct_errs = roster_index(res1.roster, inst)
+
+                    if ev1["valid"] and res1.roster is not None and not s1_struct_errs and event_date is not None:
                         gold_ans2 = build_modeling_answer(
                             inst_id,
                             additional_requests=event_only_gold or None,
@@ -391,6 +407,10 @@ def run_benchmark(
                                 "changes": ev2.get("changes_from_base"),
                                 "night_std": ev2.get("night_std"),
                                 "weekend_std": ev2.get("weekend_std"),
+                                "night_spread": ev2.get("night_spread"),
+                                "max_consec_night": ev2.get("max_consec_night"),
+                                "n_1off_ed_count": ev2.get("n_1off_ed_count"),
+                                "one_day_off_count": ev2.get("one_day_off_count"),
                                 "parse_exact_rate": parse2["exact_match_rate"] if parse2 else None,
                                 "elapsed_sec": res2.elapsed_sec,
                                 "retry_count": res2.retry_count,
@@ -492,6 +512,27 @@ def build_markdown_summary(df: pd.DataFrame) -> str:
             }
         )
     lines.append(pd.DataFrame(inst_rows).to_markdown(index=False))
+
+    lines.append("\n\n## Realistic Schedule Quality (Stage 1 Avg)\n")
+    real_rows = []
+    for rname, grp in df.groupby("runner", sort=False):
+        s1 = grp[(grp["stage"] == "1_initial") & (grp["valid"] == True)]  # noqa: E712
+        def _fmt_mean(col: str, decimals: int = 2) -> str:
+            if col not in s1.columns or not s1[col].notna().any():
+                return "-"
+            return f"{s1[col].dropna().mean():.{decimals}f}"
+        real_rows.append(
+            {
+                "Runner": rname,
+                "Valid S1": f"{len(s1)}/{len(grp[grp['stage'] == '1_initial'])}",
+                "Night Std": _fmt_mean("night_std", 2),
+                "Night Spread (Max-Min)": _fmt_mean("night_spread", 1),
+                "Max Consec Night": _fmt_mean("max_consec_night", 1),
+                "N->1OFF->E/D": _fmt_mean("n_1off_ed_count", 1),
+                "1-Day OFF": _fmt_mean("one_day_off_count", 1),
+            }
+        )
+    lines.append(pd.DataFrame(real_rows).to_markdown(index=False))
 
     lines.append("\n\n## Per-Case Results\n")
     cols = [

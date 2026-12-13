@@ -195,6 +195,50 @@ def _compute_soft_penalties(
     }
 
 
+def _compute_realistic_metrics(
+    assignments: dict[tuple[str, str], dict[str, Any]],
+    instance: dict[str, Any],
+) -> dict[str, Any]:
+    """Measure operational realism metrics: night spread, max consec nights, recovery violations, 1-day offs."""
+    dates = days_between(instance["start_date"], instance["end_date"])
+    nurse_skilled = [n["nurse_id"] for n in instance["nurses"] if "Nurse" in n["skills"]]
+    night_pool = set(nurse_skilled) if nurse_skilled else {n["nurse_id"] for n in instance["nurses"]}
+    night_pool_counts: list[int] = []
+    max_consec_night = 0
+    n_1off_ed = 0
+    one_day_off = 0
+
+    for n in instance["nurses"]:
+        nid = n["nurse_id"]
+        seq = [assignments[(nid, d)]["shift"] for d in dates]
+        if nid in night_pool:
+            night_pool_counts.append(sum(1 for sh in seq if sh == "Night"))
+        cur = 0
+        for i, sh in enumerate(seq):
+            if sh == "Night":
+                cur += 1
+                if cur > max_consec_night:
+                    max_consec_night = cur
+            else:
+                cur = 0
+            if i >= 2 and seq[i - 2] == "Night" and seq[i - 1] == "OFF" and sh in ("Early", "Day"):
+                n_1off_ed += 1
+            if 0 < i < len(seq) - 1 and seq[i - 1] != "OFF" and seq[i] == "OFF" and seq[i + 1] != "OFF":
+                one_day_off += 1
+
+    night_min = min(night_pool_counts) if night_pool_counts else None
+    night_max = max(night_pool_counts) if night_pool_counts else None
+    night_spread = (night_max - night_min) if (night_min is not None and night_max is not None) else None
+    return {
+        "night_min": night_min,
+        "night_max": night_max,
+        "night_spread": night_spread,
+        "max_consec_night": max_consec_night,
+        "n_1off_ed_count": n_1off_ed,
+        "one_day_off_count": one_day_off,
+    }
+
+
 def evaluate_roster(
     roster: Optional[list[dict[str, Any]]],
     instance: dict[str, Any],
@@ -212,6 +256,12 @@ def evaluate_roster(
             "hard_error_count": None,
             "hard_errors": [],
             "soft_total": None,
+            "night_min": None,
+            "night_max": None,
+            "night_spread": None,
+            "max_consec_night": None,
+            "n_1off_ed_count": None,
+            "one_day_off_count": None,
             "changes_from_base": None,
             "optimality_gap_pct": None,
             "gold_valid": False,
@@ -234,6 +284,12 @@ def evaluate_roster(
             "hard_error_count": len(hard_report["errors"]),
             "hard_errors": hard_report["errors"][:25],
             "soft_total": None,
+            "night_min": None,
+            "night_max": None,
+            "night_spread": None,
+            "max_consec_night": None,
+            "n_1off_ed_count": None,
+            "one_day_off_count": None,
             "changes_from_base": None,
             "optimality_gap_pct": None,
             "gold_valid": False,
@@ -244,6 +300,7 @@ def evaluate_roster(
 
     active = _resolve_active(instance, expected_requests)
     soft = _compute_soft_penalties(assignments, instance, active)
+    realistic_metrics = _compute_realistic_metrics(assignments, instance)
 
     changes_from_base: Optional[int] = None
     if previous_roster is not None:
@@ -285,6 +342,7 @@ def evaluate_roster(
         "hard_error_count": len(hard_report["errors"]),
         "hard_errors": hard_report["errors"][:25],
         **soft,
+        **realistic_metrics,
         "changes_from_base": changes_from_base,
         "optimality_gap_pct": gap_pct,
         "gold_valid": gold_valid,

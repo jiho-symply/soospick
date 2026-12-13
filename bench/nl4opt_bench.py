@@ -12,6 +12,7 @@ import pandas as pd
 
 from agent.spec import default_weights, quote_found
 from bench.evaluator import evaluate_roster
+from bench.live_llm import use_live_llm
 from bench.oracle_cpsat import solve_inrc2_oracle
 from data import generate_scenario, get_observation, load_expectations, load_instance
 
@@ -262,6 +263,9 @@ def run_nl4opt_benchmark(
         set_llm(RuleLLM())
 
     try:
+        ctx = use_live_llm() if mode == "live" else None
+        if ctx is not None:
+            ctx.__enter__()
         for c in cases:
             _SESSIONS.clear()
             obs, gold_reqs = _prepare_observation(c, inst, base_roster)
@@ -340,6 +344,8 @@ def run_nl4opt_benchmark(
             )
             raw_logs.append({"case": c, "state_summary": {k: out.get(k) for k in ("status", "code", "message", "spec", "records", "uncertain", "failed")}, "record": records[-1]})
     finally:
+        if mode == "live" and ctx is not None:
+            ctx.__exit__(None, None, None)
         if mode == "offline":
             set_llm(None)
 

@@ -10,6 +10,7 @@ from typing import Any
 
 import pandas as pd
 
+from bench.live_llm import use_live_llm
 from bench.oracle_cpsat import solve_inrc2_oracle
 from data import generate_scenario, get_observation, load_expectations, load_instance
 from rag.evaluate_policy_coverage import run as run_policy_coverage
@@ -124,7 +125,10 @@ def run_level_b_e2e(
     if mode == "offline":
         set_llm(RuleLLM())
 
+    ctx = use_live_llm() if mode == "live" else None
     try:
+        if ctx is not None:
+            ctx.__enter__()
         for sc_id, gold_chunks in SCENARIO_GOLD_CHUNKS.items():
             _SESSIONS.clear()
             sc = generate_scenario("inrc2_30n_28d", sc_id, seed=42)
@@ -155,6 +159,8 @@ def run_level_b_e2e(
                 }
             )
     finally:
+        if ctx is not None:
+            ctx.__exit__(None, None, None)
         if mode == "offline":
             set_llm(None)
 
