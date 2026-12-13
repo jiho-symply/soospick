@@ -144,12 +144,12 @@ def check_spec(spec: ModelSpec, *, problem: str, instance: dict, active: list[di
     if missing:
         errors.append(f"빠진 필수 요소: {missing}")
     if problem == "rostering" and "FREEZE_PAST" in spec.hard:
-        errors.append("신규 편성에는 FREEZE_PAST를 넣지 않습니다.")
+        errors.append("정규편성에는 FREEZE_PAST를 넣지 않습니다.")
     unknown_obj = [k for k in spec.objective if k not in OBJECTIVE_KEYS]
     if unknown_obj:
         errors.append(f"목록에 없는 목적 요소: {unknown_obj}. 사용 가능: {list(OBJECTIVE_KEYS)}")
     if problem == "rostering" and spec.objective.get("changes"):
-        errors.append("신규 편성에는 changes 가중치를 넣지 않습니다 (비교할 기존 표가 없음).")
+        errors.append("정규편성에는 changes 가중치를 넣지 않습니다 (비교할 기존 표가 없음).")
     lo, hi = WEIGHT_RANGE
     bad = {k: v for k, v in spec.objective.items() if not lo <= v <= hi}
     if bad:

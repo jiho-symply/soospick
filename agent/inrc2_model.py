@@ -36,11 +36,16 @@ def _index(roster):
     return {(r["nurse_id"], r["date"]): (r["shift"], r.get("skill")) for r in roster or []}
 
 
+def realistic_enabled() -> bool:
+    """Realistic scheduling tuning on top of the evaluator objective: REALISTIC_ROSTER env, default on."""
+    return os.getenv("REALISTIC_ROSTER", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
 def build_model(instance: dict, active: list[dict], spec: ModelSpec, *,
                 previous_roster: list[dict] | None = None, as_of: str | None = None,
                 realistic: bool | None = None) -> Built:
     if realistic is None:
-        realistic = os.getenv("REALISTIC_ROSTER", "1").strip().lower() not in ("0", "false", "no", "off")
+        realistic = realistic_enabled()
     dates = days_between(instance["start_date"], instance["end_date"])
     H = len(dates)
     day = {d: i for i, d in enumerate(dates)}

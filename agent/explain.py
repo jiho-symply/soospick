@@ -11,7 +11,7 @@ STATUS_KO = {"optimal": "최적해", "feasible": "시간 안에 찾은 해", "in
 
 def template(state: dict) -> str:
     status = state.get("status", "error")
-    lines = [f"[{STATUS_KO.get(status, status)}] {'재편성' if state.get('problem') == 'rerostering' else '신규 편성'}"]
+    lines = [f"[{STATUS_KO.get(status, status)}] {'재편성' if state.get('problem') == 'rerostering' else '정규편성'}"]
     rv = state.get("review") or {}
     if rv.get("valid"):
         lines.append(f"- 필수 조건 위반 0, soft 비용 {rv.get('soft_total')}")

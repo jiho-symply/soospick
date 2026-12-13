@@ -94,7 +94,7 @@ def tool_call_of(msg) -> dict | None:
 
 def compose(llm, *, problem: str, active: list[dict], dropped: list[str], instructions: list[str],
             default: ModelSpec, default_solver: str, knowledge: str, feedback: list[str]) -> dict:
-    situation = ("신규 편성: 월초 28일 근무표를 새로 만든다." if problem == "rostering" else
+    situation = ("정규편성: 월초 28일 근무표를 새로 만든다." if problem == "rostering" else
                  "재편성: 사건 공개일 전날까지는 고정하고, 남은 날짜를 기존 표에서 적게 바꿔 다시 짠다.")
     fb = ""
     if feedback:
