@@ -140,6 +140,12 @@ footer, footer a, footer button {
 /* Only the request list uses shorter rows. Wrapped requests still grow naturally. */
 .request-queue .virtual-row, .request-queue .body-cell .cell-wrap { min-height: 34px; }
 .request-queue .body-cell .cell-wrap { padding-bottom: 5px; }
+@media (max-width: 1199px) {
+  .bench-inputs :is([aria-colindex="1"], [aria-colindex="2"], [aria-colindex="3"]) .cell-wrap {
+    padding-inline: 3px;
+  }
+  .bench-inputs :is([aria-colindex="1"], [aria-colindex="3"]) .cell-wrap .text { font-size: 12px; }
+}
 .solver-settings .wrap-inner { padding-block: 2px; }
 .solver-settings input[type="number"] { height: 34px; padding-block: 6px; }
 

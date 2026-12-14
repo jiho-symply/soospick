@@ -262,7 +262,7 @@ def build() -> None:
         go2 = gr.Button("2단계 실행 · 재편성 (사건 공개일부터)", interactive=False)
     with gr.Row(equal_height=False):
         with gr.Column(scale=1):
-            chat = gr.Chatbot(height=480, label="진행 상황",
+            chat = gr.Chatbot(height=480, label="진행 상황", elem_classes="schedule-chat",
                               placeholder="1단계 → 2단계 순서로 실행하세요. 되묻기·승인 없이 벤치마크와 같은 방식으로 "
                                           "돌고, 점수는 벤치마크 평가기로 냅니다.")
         with gr.Column(scale=1):
@@ -271,7 +271,8 @@ def build() -> None:
         with gr.Tab("입력 문장과 해석 대조"):
             stage_view = gr.Radio(["1단계 입력", "2단계 입력"], value="1단계 입력", show_label=False)
             table = gr.Dataframe(headers=IN_COLS, value=input_rows(c0, 1, None), wrap=True, max_height=460,
-                                 column_widths=["6%", "13%", "8%", "35%", "16%", "16%", "6%"])
+                                 elem_classes="bench-inputs",
+                                 column_widths=["5%", "10%", "6%", "37%", "18%", "18%", "6%"])
         with gr.Tab("근무표"):
             roster = gr.HTML(roster_html(None, None))
     pick = [iid, scenario, seed]
