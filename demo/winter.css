@@ -140,6 +140,32 @@ footer, footer a, footer button {
 /* Only the request list uses shorter rows. Wrapped requests still grow naturally. */
 .request-queue .virtual-row, .request-queue .body-cell .cell-wrap { min-height: 34px; }
 .request-queue .body-cell .cell-wrap { padding-bottom: 5px; }
+.request-queue [aria-colindex="1"] .cell-wrap { padding-inline: 1px; text-align: center; }
+.request-queue [aria-colindex="1"] .header-content { justify-content: center; }
+.request-queue [aria-colindex="2"] .cell-wrap { padding-inline: 3px; }
+.request-queue [aria-colindex="2"] .cell-wrap .text { white-space: nowrap; }
+/* Keep Gradio's header and virtual rows aligned on narrow screens. */
+.request-queue :is(.header-table, thead) {
+  display: block !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.request-queue tr:has(.header-cell) {
+  display: flex !important;
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.request-queue [aria-colindex="1"] { --queue-width: max(24px, 6%); }
+.request-queue [aria-colindex="2"] { --queue-width: max(88px, 16%); }
+.request-queue [aria-colindex="3"] { --queue-width: calc(100% - max(24px, 6%) - max(88px, 16%)); }
+.request-queue :is(.header-cell, .body-cell)[aria-colindex] {
+  width: var(--queue-width) !important;
+  min-width: var(--queue-width) !important;
+  max-width: var(--queue-width) !important;
+  flex-basis: var(--queue-width) !important;
+}
 @media (max-width: 1199px) {
   .bench-inputs :is([aria-colindex="1"], [aria-colindex="2"], [aria-colindex="3"]) .cell-wrap {
     padding-inline: 3px;

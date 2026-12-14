@@ -496,7 +496,7 @@ def build() -> None:
             with gr.Group():
                 queue = gr.Dataframe(headers=QUEUE_COLS, value=[], label="실행할 요청", wrap=True,
                                      elem_classes="request-queue",
-                                     interactive=False, column_widths=["8%", "20%", "72%"], max_height=300)
+                                     interactive=False, column_widths=["6%", "16%", "78%"], max_height=300)
                 with gr.Row():
                     pop = gr.Button("마지막 요청 빼기", size="sm")
                     clear = gr.Button("목록 비우기", size="sm")
