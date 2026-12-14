@@ -11,6 +11,8 @@ from data import normalize_requests, validate_roster
 from data.instances import days_between
 
 SOFT_KINDS = ("preference", "planning_instruction")
+SOFT_WISH_MARKERS = ("희망 사항", "희망사항", "선호", "되도록", "가능하면", "가급적")
+HARD_SIGNAL_MARKERS = ("병가", "휴가", "결근", "확정", "출근 불가", "근무 불가", "출근할 수 없", "증원", "감원", "취소")
 
 
 def base_id(record_id: str, raw_ids: set[str]) -> str | None:
@@ -70,9 +72,12 @@ def check_drafts(raw: dict, drafts: list[dict], instance: dict) -> tuple[str, li
     return ("UNCLEAR" if result["status"] == "needs_clarification" else "INVALID"), [], problems
 
 
-def droppable(drafts: list[dict]) -> bool:
+def droppable(drafts: list[dict], raw: dict | None = None) -> bool:
     """Only soft wishes and planning instructions may be left out after the retry limit."""
-    return bool(drafts) and all(d.get("kind") in SOFT_KINDS for d in drafts)
+    if drafts:
+        return all(d.get("kind") in SOFT_KINDS for d in drafts)
+    text = (raw or {}).get("text") or ""
+    return any(m in text for m in SOFT_WISH_MARKERS) and not any(m in text for m in HARD_SIGNAL_MARKERS)
 
 
 # --------------------------------------------------------------------------- pre-solve check

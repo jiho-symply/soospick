@@ -207,7 +207,7 @@ def check_requests(state: State) -> dict:
         # Only the non-interactive benchmark may leave out soft wishes.
         hard, dropped = [], list(state["dropped"])
         for rid, (_, msgs) in problems.items():
-            if state["mode"] == "bench" and checks.droppable(groups[rid]):
+            if state["mode"] == "bench" and checks.droppable(groups[rid], raw_by_id[rid]):
                 memory[rid] = []
                 dropped.append(rid)
             else:

@@ -9,7 +9,7 @@ import unittest
 from bench.evaluator import evaluate_parsed_requests, evaluate_roster
 from data import generate_scenario, get_observation, load_expectations, normalize_requests, resolve_requests
 
-from agent import llm
+from agent import checks, llm
 from agent.inrc2_model import build_model, decode, objective_of
 from agent.pipeline import build_graph, initial_state, run_agent, to_result
 from agent.spec import CHANGE_WEIGHT, ModelSpec, check_spec, default_spec
@@ -232,6 +232,11 @@ class ModelTest(unittest.TestCase):
                     n_1off_ed += 1
         self.assertLessEqual(max_consec_night, 3)
         self.assertEqual(n_1off_ed, 0)
+
+    def test_soft_wish_droppable_without_draft(self):
+        self.assertTrue(checks.droppable([], {"text": "2월 25일(목요일) Day만 되도록 피하고 싶어요. 희망 사항으로 남깁니다."}))
+        self.assertFalse(checks.droppable([], {"text": "5일 주간 근무는 빼주세요."}))
+        self.assertFalse(checks.droppable([], {"text": "10일 병가로 출근이 어렵습니다."}))
 
 
 if __name__ == "__main__":
